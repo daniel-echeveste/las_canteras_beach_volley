@@ -1,5 +1,5 @@
 import React from "react";
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 
 const LINKS = [
     { name: "Liga 2ª División", href: "/liga-autonomica" },
@@ -10,6 +10,9 @@ const LINKS = [
 ];
 
 export default function SiteFooter() {
+    // Con sesión iniciada se muestra "Mi cuenta" en lugar de "Registrarse"
+    const usuario = usePage().props.auth?.user;
+
     return (
         <footer className="relative bg-[#0A2E37] text-white overflow-hidden">
             <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-[#1CA9C9]/10 blur-3xl" aria-hidden="true" />
@@ -45,6 +48,33 @@ export default function SiteFooter() {
                             >
                                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
                             </a>
+                        </div>
+
+                        {/* Registro de clubes y jugadores */}
+                        <div className="mt-8">
+                            {usuario ? (
+                                <Link
+                                    href={route("dashboard")}
+                                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFD369] text-[#0A2E37] font-bold text-sm hover:bg-white transition-colors"
+                                >
+                                    Mi cuenta
+                                </Link>
+                            ) : (
+                                <>
+                                    <Link
+                                        href={route("register")}
+                                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#FFD369] text-[#0A2E37] font-bold text-sm hover:bg-white transition-colors"
+                                    >
+                                        Registrarse
+                                    </Link>
+                                    <p className="text-white/50 text-sm mt-2">
+                                        ¿Eres club o jugador? Crea tu cuenta.{" "}
+                                        <Link href={route("login")} className="underline hover:text-[#FFD369]">
+                                            Iniciar sesión
+                                        </Link>
+                                    </p>
+                                </>
+                            )}
                         </div>
                     </div>
 

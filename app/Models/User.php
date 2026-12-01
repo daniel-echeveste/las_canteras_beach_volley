@@ -2,18 +2,29 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable;
 
+    // Tipos de usuario
+    public const ROLE_ADMIN = 'admin';
+    public const ROLE_CLUB = 'club';
+    public const ROLE_JUGADOR = 'jugador';
+
+    /** Tipos que se pueden elegir al registrarse (admin nunca). */
+    public const ROLES_REGISTRO = [self::ROLE_CLUB, self::ROLE_JUGADOR];
+
     /**
      * The attributes that are mass assignable.
+     *
+     * 'role' NO es asignable en masa a propósito: así nadie puede convertirse
+     * en admin enviando un campo extra en un formulario.
      *
      * @var array<int, string>
      */
@@ -42,4 +53,14 @@ class User extends Authenticatable
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
     ];
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function hasRole(string ...$roles): bool
+    {
+        return in_array($this->role, $roles, true);
+    }
 }

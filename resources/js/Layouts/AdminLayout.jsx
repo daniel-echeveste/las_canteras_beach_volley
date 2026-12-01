@@ -1,11 +1,23 @@
 import React from 'react';
-import { Link, usePage } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
-import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
+
+// Secciones del panel. "soloAdmin" = solo visibles para administradores;
+// clubes y jugadores, por ahora, solo ven la herramienta de recorte.
+const SECCIONES = [
+    { nombre: 'Dashboard', ruta: 'dashboard', activa: 'dashboard', soloAdmin: true },
+    { nombre: 'Blog Posts', ruta: 'admin.posts.index', activa: 'admin.posts.*', soloAdmin: true },
+    { nombre: 'Liga Autonómica', ruta: 'admin.matches.index', activa: 'admin.matches.*', soloAdmin: true },
+    { nombre: 'Anuncios', ruta: 'admin.ads.index', activa: 'admin.ads.*', soloAdmin: true },
+    { nombre: 'Recortar vídeos', ruta: 'video-cutter.index', activa: 'video-cutter.*', soloAdmin: false },
+];
+
+const NOMBRE_ROL = { admin: 'Administrador', club: 'Club', jugador: 'Jugador' };
 
 export default function AdminLayout({ user, header, children }) {
-    const { url } = usePage();
+    const esAdmin = user?.role === 'admin';
+    const secciones = SECCIONES.filter((s) => esAdmin || !s.soloAdmin);
 
     return (
         <div className="min-h-screen bg-gray-100">
@@ -20,18 +32,11 @@ export default function AdminLayout({ user, header, children }) {
                             </div>
 
                             <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink href={route('dashboard')} active={route().current('dashboard')}>
-                                    Dashboard
-                                </NavLink>
-                                <NavLink href={route('admin.posts.index')} active={route().current('admin.posts.*')}>
-                                    Blog Posts
-                                </NavLink>
-                                <NavLink href={route('admin.matches.index')} active={route().current('admin.matches.*')}>
-                                    Liga Autonómica
-                                </NavLink>
-                                <NavLink href={route('admin.ads.index')} active={route().current('admin.ads.*')}>
-                                    Anuncios
-                                </NavLink>
+                                {secciones.map((s) => (
+                                    <NavLink key={s.ruta} href={route(s.ruta)} active={route().current(s.activa)}>
+                                        {s.nombre}
+                                    </NavLink>
+                                ))}
                             </div>
                         </div>
 
@@ -45,6 +50,11 @@ export default function AdminLayout({ user, header, children }) {
                                                 className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150"
                                             >
                                                 {user.name}
+                                                {NOMBRE_ROL[user.role] && (
+                                                    <span className="ms-2 px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 text-[11px]">
+                                                        {NOMBRE_ROL[user.role]}
+                                                    </span>
+                                                )}
 
                                                 <svg
                                                     className="ms-2 -me-0.5 h-4 w-4"
@@ -72,6 +82,21 @@ export default function AdminLayout({ user, header, children }) {
                             </div>
                         </div>
                     </div>
+                </div>
+
+                {/* Móvil: secciones en una fila desplazable y acceso a perfil/salir */}
+                <div className="sm:hidden border-t border-gray-100 px-4 py-2 flex gap-4 overflow-x-auto text-sm whitespace-nowrap">
+                    {secciones.map((s) => (
+                        <Link
+                            key={s.ruta}
+                            href={route(s.ruta)}
+                            className={route().current(s.activa) ? 'font-semibold text-indigo-700' : 'text-gray-600'}
+                        >
+                            {s.nombre}
+                        </Link>
+                    ))}
+                    <Link href={route('profile.edit')} className="text-gray-600">Perfil</Link>
+                    <Link href={route('logout')} method="post" as="button" className="text-gray-600">Salir</Link>
                 </div>
             </nav>
 

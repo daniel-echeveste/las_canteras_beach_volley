@@ -31,4 +31,12 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Recortar vídeos (Admin): agente local que se ejecuta en el PC del usuario
+    'recortar_videos' => [
+        // Dirección del agente local (no cambiar salvo que se cambie su puerto)
+        'agente_url' => env('AGENTE_URL', 'http://127.0.0.1:8765'),
+        // Dónde se descarga RecortarVoley.zip (puede ser una URL externa)
+        'descarga_url' => env('AGENTE_DESCARGA_URL', '/descargas/RecortarVoley.zip'),
+    ],
+
 ];

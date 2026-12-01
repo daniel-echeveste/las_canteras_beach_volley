@@ -9,6 +9,8 @@ use App\Http\Controllers\RankingController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\TournamentRegistrationController;
 use App\Http\Controllers\AutonomicLeagueController;
+use App\Http\Controllers\VideoCutterController;
+use Illuminate\Http\Request;
 /*
 |--------------------------------------------------------------------------
 | Web Routes
@@ -77,7 +79,13 @@ Route::get('/tienda', function () {
     return Inertia::render('Shop');
 })->name('tienda');
 
-Route::get('/dashboard', function () {
+// Página de inicio tras iniciar sesión: los admins ven su panel; clubes y
+// jugadores van directamente a la herramienta de recorte.
+Route::get('/dashboard', function (Request $request) {
+    if (! $request->user()->isAdmin()) {
+        return redirect()->route('video-cutter.index');
+    }
+
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -86,8 +94,14 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Admin Routes
-    Route::prefix('admin')->name('admin.')->group(function () {
+    // Herramientas para cualquier usuario registrado con el correo confirmado
+    // (admin, club o jugador)
+    Route::middleware(['verified', 'role:admin,club,jugador'])->group(function () {
+        Route::get('/herramientas/recortar-videos', [VideoCutterController::class, 'index'])->name('video-cutter.index');
+    });
+
+    // Panel de administración: solo administradores con el correo confirmado
+    Route::prefix('admin')->name('admin.')->middleware(['verified', 'role:admin'])->group(function () {
         Route::resource('posts', \App\Http\Controllers\Admin\PostController::class);
         Route::resource('matches', \App\Http\Controllers\Admin\MatchController::class);
         Route::get('/ads', [\App\Http\Controllers\Admin\AdSettingsController::class, 'index'])->name('ads.index');
