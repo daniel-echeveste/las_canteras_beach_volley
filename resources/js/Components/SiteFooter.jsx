@@ -1,5 +1,6 @@
 import React from "react";
 import { Link, usePage } from "@inertiajs/react";
+import { AvisoInstalarApp, BotonInstalarApp } from "@/Components/InstallApp";
 
 const LINKS = [
     { name: "Liga 2ª División", href: "/liga-autonomica" },
@@ -49,6 +50,9 @@ export default function SiteFooter() {
                                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
                             </a>
                         </div>
+
+                        {/* Instalar la web como app (solo aparece si el dispositivo lo permite) */}
+                        <BotonInstalarApp className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 text-white font-bold text-sm hover:bg-[#1CA9C9] transition-colors" />
 
                         {/* Registro de clubes y jugadores */}
                         <div className="mt-8">
@@ -104,6 +108,8 @@ export default function SiteFooter() {
                     <p>Hecho con arena y sol en Gran Canaria</p>
                 </div>
             </div>
+            {/* Aviso flotante en el móvil para instalar la app */}
+            <AvisoInstalarApp />
         </footer>
     );
 }

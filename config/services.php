@@ -35,8 +35,8 @@ return [
     'recortar_videos' => [
         // Dirección del agente local (no cambiar salvo que se cambie su puerto)
         'agente_url' => env('AGENTE_URL', 'http://127.0.0.1:8765'),
-        // Dónde se descarga RecortarVoley.zip (puede ser una URL externa)
-        'descarga_url' => env('AGENTE_DESCARGA_URL', '/descargas/RecortarVoley.zip'),
+        // Dónde se descarga el instalador de la herramienta (puede ser una URL externa)
+        'descarga_url' => env('AGENTE_DESCARGA_URL', 'https://github.com/daniel-echeveste/recortar-voley/releases/latest/download/LCBV-Recorte-Instalador.exe'),
     ],
 
 ];

@@ -6,7 +6,7 @@ use Inertia\Inertia;
 
 /**
  * Recortar vídeos (admins, clubes y jugadores). La página solo se sirve desde
- * aquí: todo el procesado lo hace el agente local (RecortarVoley.exe) en el
+ * aquí: todo el procesado lo hace el agente local (LCBV-Herramienta de Recorte) en el
  * ordenador de quien la usa; el servidor no recibe ningún vídeo.
  */
 class VideoCutterController extends Controller

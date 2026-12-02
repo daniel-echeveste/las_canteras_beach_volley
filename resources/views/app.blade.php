@@ -12,6 +12,15 @@
         <link rel="icon" href="/logo.png">
         <link rel="shortcut icon" href="/logo.png">
 
+        <!-- PWA: app instalable en el móvil -->
+        <link rel="manifest" href="/manifest.json">
+        <meta name="theme-color" content="#0A2E37">
+        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="mobile-web-app-capable" content="yes">
+        <meta name="apple-mobile-web-app-status-bar-style" content="black">
+        <meta name="apple-mobile-web-app-title" content="Las Canteras">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800,900&display=swap" rel="stylesheet" />

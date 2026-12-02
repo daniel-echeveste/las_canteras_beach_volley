@@ -7,12 +7,13 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
 import Checkbox from '@/Components/Checkbox';
+import { esMovil } from '@/pwa';
 
 /*
  * Recortar vídeos
  * ---------------
  * Esta página no procesa nada en el servidor. Habla con el "agente local"
- * (RecortarVoley.exe) que se ejecuta en el ordenador de quien usa la página,
+ * (LCBV-Herramienta de Recorte) que se ejecuta en el ordenador de quien usa la página,
  * en http://127.0.0.1:8765. El agente elige archivos con los diálogos de
  * Windows, ejecuta el recorte con la CPU/GPU de ese PC y deja el resultado en
  * la carpeta elegida. El vídeo nunca se sube a internet.
@@ -36,6 +37,28 @@ function guardarLocal(clave, valor) {
     } catch {
         // Navegación privada o almacenamiento bloqueado: no pasa nada
     }
+}
+
+/**
+ * Código de emparejamiento al cargar la página. La herramienta de escritorio abre
+ * esta página con el código en el enlace (…/recortar-videos#codigo=ABC123): la
+ * parte tras "#" nunca se envía al servidor. Se guarda y se quita del enlace.
+ */
+function codigoInicial() {
+    try {
+        const m = window.location.hash.match(/codigo=([A-Za-z0-9]{6})/);
+        if (m) {
+            const nuevo = m[1].toUpperCase();
+            guardarLocal(CLAVE_CODIGO, nuevo);
+            const limpia = window.location.pathname + window.location.search;
+            // Se conserva el estado de historial de Inertia
+            window.history.replaceState(window.history.state, '', limpia);
+            return nuevo;
+        }
+    } catch {
+        // sin acceso al enlace: se usa el código guardado
+    }
+    return leerLocal(CLAVE_CODIGO);
 }
 
 function formatoTiempo(seg) {
@@ -102,28 +125,38 @@ function SinAgente({ descargaUrl, onReintentar }) {
             <p className="text-sm text-gray-600 mb-4">
                 El recorte se hace en <strong>tu ordenador</strong> (con su tarjeta gráfica y sus discos), no en el
                 servidor: el vídeo no se sube a internet. Para ello necesitas tener abierto el programa{' '}
-                <strong>RecortarVoley</strong>.
+                <strong>LCBV-Herramienta de Recorte</strong>.
             </p>
-            <ol className="list-decimal list-inside space-y-2 text-sm text-gray-700 mb-6">
-                <li>
-                    Descarga el programa (solo la primera vez):{' '}
-                    <a href={descargaUrl} className="text-indigo-600 underline font-medium" download>
-                        RecortarVoley.zip
+            <div className="grid sm:grid-cols-2 gap-4 mb-6">
+                <div className="rounded-lg border border-gray-200 p-4">
+                    <p className="font-semibold text-gray-900 mb-1">¿Primera vez?</p>
+                    <ol className="list-decimal list-inside space-y-1.5 text-sm text-gray-700 mb-3">
+                        <li>Descarga el instalador y ábrelo.</li>
+                        <li>
+                            Si Windows avisa, pulsa «Más información» → «Ejecutar de todas formas».
+                        </li>
+                        <li>Pulsa «Siguiente» hasta terminar.</li>
+                    </ol>
+                    <a
+                        href={descargaUrl}
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-gray-800 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700"
+                    >
+                        Descargar instalador
                     </a>
-                    <span className="text-gray-500"> (~300 MB, Windows 10/11)</span>
-                </li>
-                <li>
-                    Descomprímelo en una carpeta fija, por ejemplo <code className="bg-gray-100 px-1">C:\RecortarVoley</code>.
-                </li>
-                <li>
-                    Abre <strong>RecortarVoley.exe</strong>. Si Windows avisa, pulsa «Más información» → «Ejecutar de
-                    todas formas». Deja abierta la ventana negra.
-                </li>
-                <li>
-                    Si el navegador pregunta si esta web puede acceder a tu red local o a dispositivos locales, pulsa{' '}
-                    <strong>Permitir</strong>.
-                </li>
-            </ol>
+                    <p className="text-xs text-gray-500 mt-2">Windows 10/11 · ~200 MB</p>
+                </div>
+                <div className="rounded-lg border border-gray-200 p-4">
+                    <p className="font-semibold text-gray-900 mb-1">¿Ya lo tienes instalado?</p>
+                    <p className="text-sm text-gray-700">
+                        Abre <strong>LCBV-Herramienta de Recorte</strong> desde el menú Inicio o el escritorio y pulsa{' '}
+                        <strong>«Abrir Recortar vídeos en la web»</strong>. Esta página se conectará sola.
+                    </p>
+                </div>
+            </div>
+            <p className="text-xs text-gray-500 mb-4">
+                Si el navegador pregunta si esta web puede acceder a dispositivos de tu red local, pulsa{' '}
+                <strong>Permitir</strong>.
+            </p>
             <div className="flex items-center gap-3">
                 <PrimaryButton onClick={onReintentar}>Ya lo he abierto, conectar</PrimaryButton>
                 <span className="text-xs text-gray-500">Se reintenta automáticamente cada pocos segundos.</span>
@@ -144,8 +177,9 @@ function Emparejar({ onEmparejar, error }) {
     return (
         <Tarjeta titulo="Emparejar con este ordenador">
             <p className="text-sm text-gray-600 mb-4">
-                El programa RecortarVoley está abierto. Escribe el <strong>código de emparejamiento</strong> que aparece
-                en su ventana negra. Solo hay que hacerlo una vez en este navegador.
+                LCBV-Herramienta de Recorte está abierta. Para conectarlo, pulsa en su ventana el botón{' '}
+                <strong>«Abrir Recortar vídeos en la web»</strong> (se conecta solo), o escribe aquí el código que
+                aparece abajo en esa ventana. Solo hay que hacerlo una vez en este navegador.
             </p>
             <form onSubmit={enviar} className="flex flex-wrap items-end gap-3 max-w-md">
                 <div className="flex-1 min-w-[10rem]">
@@ -342,7 +376,7 @@ function Progreso({ trabajo, onCancelar }) {
             </div>
             <p className="text-xs text-gray-500 mt-3">
                 Puedes seguir usando el ordenador o cerrar esta página: el recorte continúa mientras la ventana de
-                RecortarVoley siga abierta.
+                LCBV-Herramienta de Recorte siga abierta.
             </p>
             <div className="mt-4">
                 <DangerButton onClick={onCancelar}>Cancelar</DangerButton>
@@ -445,11 +479,31 @@ function Dato({ etiqueta, valor }) {
 // ----------------------------------------------------------------------------
 // Página
 // ----------------------------------------------------------------------------
+/** En el móvil no se puede ejecutar el programa: se explica cómo usarlo. */
+function EnMovil({ descargaUrl }) {
+    return (
+        <Tarjeta titulo="Disponible en ordenador">
+            <p className="text-sm text-gray-600 mb-3">
+                El recorte automático procesa vídeos muy pesados con la tarjeta gráfica de un ordenador con Windows,
+                así que por ahora no funciona desde el móvil.
+            </p>
+            <p className="text-sm text-gray-600 mb-4">
+                Abre esta misma página (<strong>Mi cuenta → Recortar vídeos</strong>) desde tu ordenador e inicia sesión
+                con tu cuenta. Allí podrás descargar LCBV-Herramienta de Recorte y recortar tus partidos.
+            </p>
+            <a href={descargaUrl} className="text-sm text-indigo-600 underline">
+                Enlace de descarga del programa (para Windows)
+            </a>
+        </Tarjeta>
+    );
+}
+
 export default function Index({ auth, agente }) {
     const base = agente.url;
+    const enMovil = esMovil();
     // conexion: comprobando | sin-agente | sin-emparejar | conectado
     const [conexion, setConexion] = useState('comprobando');
-    const [codigo, setCodigo] = useState(() => leerLocal(CLAVE_CODIGO));
+    const [codigo, setCodigo] = useState(codigoInicial);
     const [errorCodigo, setErrorCodigo] = useState('');
     const [version, setVersion] = useState('');
     const [trabajo, setTrabajo] = useState(null);
@@ -471,12 +525,12 @@ export default function Index({ auth, agente }) {
     }, [base]);
 
     useEffect(() => {
-        comprobar();
-    }, [comprobar]);
+        if (!enMovil) comprobar();
+    }, [comprobar, enMovil]);
 
     // Sin agente: reintentar solo cada 4 s (así conecta en cuanto se abra)
     useEffect(() => {
-        if (conexion !== 'sin-agente') return undefined;
+        if (enMovil || conexion !== 'sin-agente') return undefined;
         const id = setInterval(comprobar, 4000);
         return () => clearInterval(id);
     }, [conexion, comprobar]);
@@ -510,6 +564,14 @@ export default function Index({ auth, agente }) {
         return () => clearInterval(id);
     }, [conexion, ejecutando, leerTrabajo]);
 
+    // Conectado y en reposo: comprobar cada 15 s que el programa sigue abierto
+    // (y que su ventana muestre «Conectado con la web»)
+    useEffect(() => {
+        if (conexion !== 'conectado' || ejecutando) return undefined;
+        const id = setInterval(comprobar, 15000);
+        return () => clearInterval(id);
+    }, [conexion, ejecutando, comprobar]);
+
     const emparejar = async (nuevo) => {
         setErrorCodigo('');
         codigoRef.current = nuevo;
@@ -518,7 +580,7 @@ export default function Index({ auth, agente }) {
             setCodigo(nuevo);
             guardarLocal(CLAVE_CODIGO, nuevo);
         } else if (e) {
-            setErrorCodigo('Código incorrecto. Revisa el que aparece en la ventana de RecortarVoley.');
+            setErrorCodigo('Código incorrecto. Revisa el que aparece abajo en la ventana de LCBV-Herramienta de Recorte.');
         }
     };
 
@@ -534,8 +596,10 @@ export default function Index({ auth, agente }) {
     const abrirCarpeta = () => llamarAgente(base, '/abrir-carpeta', codigo, { method: 'POST' }).catch(() => {});
 
     let contenido;
-    if (conexion === 'comprobando') {
-        contenido = <Tarjeta>Buscando el programa RecortarVoley en este ordenador…</Tarjeta>;
+    if (enMovil) {
+        contenido = <EnMovil descargaUrl={agente.descargaUrl} />;
+    } else if (conexion === 'comprobando') {
+        contenido = <Tarjeta>Buscando LCBV-Herramienta de Recorte en este ordenador…</Tarjeta>;
     } else if (conexion === 'sin-agente') {
         contenido = <SinAgente descargaUrl={agente.descargaUrl} onReintentar={comprobar} />;
     } else if (conexion === 'sin-emparejar') {
