@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.lascanterasbeachvolley.app",
+      "sha256_cert_fingerprints": [
+        "0B:62:65:8D:E9:66:9A:FC:B5:9C:56:C5:F6:CC:55:62:37:F5:4E:66:D4:70:BB:B6:EF:27:84:F5:94:D8:86:76"
+      ]
+    }
+  }
+]

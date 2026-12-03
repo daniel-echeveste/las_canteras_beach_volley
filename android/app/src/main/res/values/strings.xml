@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Las Canteras Beach Volley</string>
+    <string name="url_inicio">https://lascanterasbeachvolley.com/?origen=app</string>
+    <string name="asset_statements" translatable="false">
+        [{
+            \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+            \"target\": {\"namespace\": \"web\", \"site\": \"https://lascanterasbeachvolley.com\"}
+        }]
+    </string>
+    <string name="acceso_liga">Liga Autonómica</string>
+    <string name="acceso_ranking">Ranking</string>
+    <string name="acceso_calendario">Calendario</string>
+</resources>

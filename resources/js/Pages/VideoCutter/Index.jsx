@@ -756,7 +756,7 @@ function EnMovil({ descargaUrl }) {
         <Tarjeta titulo="Disponible en ordenador">
             <p className="text-sm text-gray-600 mb-3">
                 El recorte automático procesa vídeos muy pesados con la tarjeta gráfica de un ordenador con Windows,
-                así que por ahora no funciona desde el móvil.
+                así que esta página no funciona desde el móvil.
             </p>
             <p className="text-sm text-gray-600 mb-4">
                 Abre esta misma página (<strong>Mi cuenta → Recortar vídeos</strong>) desde tu ordenador e inicia sesión
@@ -765,6 +765,20 @@ function EnMovil({ descargaUrl }) {
             <a href={descargaUrl} className="text-sm text-indigo-600 underline">
                 Enlace de descarga del programa (para Windows)
             </a>
+            {/Android/i.test(navigator.userAgent) && (
+                <div className="mt-5 rounded-lg border border-green-200 bg-green-50 p-4">
+                    <p className="text-sm text-green-900 mb-2">
+                        <strong>¿Tienes Android?</strong> Con la app <strong>LCBV-Autorrecorte</strong> puedes recortar
+                        los partidos en el propio móvil, sin ordenador.
+                    </p>
+                    <a
+                        href="https://play.google.com/store/apps/details?id=com.lascanterasbeachvolley.autorrecorte"
+                        className="inline-flex items-center px-4 py-2 bg-green-700 rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-green-600"
+                    >
+                        Descargar en Google Play
+                    </a>
+                </div>
+            )}
         </Tarjeta>
     );
 }

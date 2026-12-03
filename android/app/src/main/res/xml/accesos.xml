@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="liga" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/acceso_liga" android:shortcutLongLabel="@string/acceso_liga">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="com.lascanterasbeachvolley.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://lascanterasbeachvolley.com/liga-autonomica?origen=app" />
+    </shortcut>
+    <shortcut android:shortcutId="ranking" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/acceso_ranking" android:shortcutLongLabel="@string/acceso_ranking">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="com.lascanterasbeachvolley.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://lascanterasbeachvolley.com/ranking?origen=app" />
+    </shortcut>
+    <shortcut android:shortcutId="calendario" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/acceso_calendario" android:shortcutLongLabel="@string/acceso_calendario">
+        <intent android:action="android.intent.action.VIEW"
+            android:targetPackage="com.lascanterasbeachvolley.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://lascanterasbeachvolley.com/calendario?origen=app" />
+    </shortcut>
+</shortcuts>

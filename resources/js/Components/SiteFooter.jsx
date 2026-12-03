@@ -104,7 +104,10 @@ export default function SiteFooter() {
                 </div>
 
                 <div className="mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row justify-between gap-2 text-sm text-white/40">
-                    <p>© {new Date().getFullYear()} Las Canteras Beach Volley</p>
+                    <p>
+                        © {new Date().getFullYear()} Las Canteras Beach Volley ·{" "}
+                        <Link href="/privacidad" className="hover:text-[#FFD369] underline">Privacidad</Link>
+                    </p>
                     <p>Hecho con arena y sol en Gran Canaria</p>
                 </div>
             </div>

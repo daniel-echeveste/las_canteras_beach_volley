@@ -79,6 +79,9 @@ Route::get('/tienda', function () {
     return Inertia::render('Shop');
 })->name('tienda');
 
+// Política de privacidad (web y apps Android; la exige Google Play)
+Route::get('/privacidad', fn () => Inertia::render('Privacidad'))->name('privacidad');
+
 // Página de inicio tras iniciar sesión: los admins ven su panel; clubes y
 // jugadores van directamente a la herramienta de recorte.
 Route::get('/dashboard', function (Request $request) {
