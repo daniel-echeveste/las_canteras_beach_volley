@@ -7,6 +7,7 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
 import Checkbox from '@/Components/Checkbox';
+import axios from 'axios';
 import { esMovil } from '@/pwa';
 
 /*
@@ -385,7 +386,14 @@ function Progreso({ trabajo, onCancelar }) {
     );
 }
 
-function Resultado({ trabajo, onAbrirCarpeta, onNuevo }) {
+/** "7:30", "1:02:15.5" o "450" → segundos (null si no es válido). */
+function leerTiempo(texto) {
+    const t = String(texto || '').trim().replace(',', '.');
+    if (!/^\d+(?:\.\d+)?(?::\d{1,2}(?:\.\d+)?){0,2}$/.test(t)) return null;
+    return t.split(':').reduce((acc, parte) => acc * 60 + parseFloat(parte), 0);
+}
+
+function Resultado({ trabajo, base, codigo, version, onAbrirCarpeta, onAbrirClip, onNuevo }) {
     const r = trabajo.resultado;
     const [verLog, setVerLog] = useState(false);
 
@@ -414,56 +422,319 @@ function Resultado({ trabajo, onAbrirCarpeta, onNuevo }) {
     }
 
     const dudosos = r.tramos.filter((t) => t.confianza < 0.6).length;
+    const hayClips = !trabajo.parametros?.solo_tiempos && !trabajo.parametros?.sin_clips;
     return (
-        <Tarjeta titulo="Recorte terminado">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
-                <Dato etiqueta="Rallies" valor={r.rallies} />
-                <Dato etiqueta="Duración final" valor={formatoTiempo(r.duracion_final_s)} />
-                <Dato etiqueta="Vídeo original" valor={formatoTiempo(r.duracion_original_s)} />
-                <Dato etiqueta="Tiempo de proceso" valor={formatoTiempo(trabajo.segundos)} />
-            </div>
-            <p className="text-sm text-gray-600 mb-1">
-                Modo usado: <strong>{r.modo}</strong>
-                {dudosos > 0 && (
-                    <>
-                        {' '}
-                        · <span className="text-amber-700">{dudosos} rallies con confianza baja (revísalos)</span>
-                    </>
-                )}
-            </p>
-            <p className="text-sm text-gray-600 mb-4 break-all">
-                Resultados en <span className="font-mono">{trabajo.parametros?.salida}</span>
-            </p>
-            <div className="flex flex-wrap gap-3 mb-6">
-                <PrimaryButton onClick={onAbrirCarpeta}>Abrir carpeta</PrimaryButton>
-                <SecondaryButton onClick={onNuevo}>Recortar otro vídeo</SecondaryButton>
-            </div>
+        <>
+            <Tarjeta titulo="Recorte terminado">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-5">
+                    <Dato etiqueta="Rallies" valor={r.rallies} />
+                    <Dato etiqueta="Duración final" valor={formatoTiempo(r.duracion_final_s)} />
+                    <Dato etiqueta="Vídeo original" valor={formatoTiempo(r.duracion_original_s)} />
+                    <Dato etiqueta="Tiempo de proceso" valor={formatoTiempo(trabajo.segundos)} />
+                </div>
+                <p className="text-sm text-gray-600 mb-1">
+                    Modo usado: <strong>{r.modo}</strong>
+                    {dudosos > 0 && (
+                        <>
+                            {' '}
+                            · <span className="text-amber-700">{dudosos} rallies con confianza baja (revísalos)</span>
+                        </>
+                    )}
+                </p>
+                <p className="text-sm text-gray-600 mb-4 break-all">
+                    Resultados en <span className="font-mono">{trabajo.parametros?.salida}</span>
+                </p>
+                <div className="flex flex-wrap gap-3">
+                    <PrimaryButton onClick={onAbrirCarpeta}>Abrir carpeta</PrimaryButton>
+                    <SecondaryButton onClick={onNuevo}>Recortar otro vídeo</SecondaryButton>
+                </div>
+            </Tarjeta>
+            <Revision
+                r={r}
+                base={base}
+                codigo={codigo}
+                version={version}
+                hayClips={hayClips}
+                onAbrirClip={onAbrirClip}
+            />
+        </>
+    );
+}
 
+// ----------------------------------------------------------------------------
+// Revisión de los clips y envío de correcciones
+// ----------------------------------------------------------------------------
+function Revision({ r, base, codigo, version, hayClips, onAbrirClip }) {
+    const [marcas, setMarcas] = useState(() => r.tramos.map(() => ({ estado: 'ok' })));
+    const [ajustando, setAjustando] = useState(null);
+    const [faltan, setFaltan] = useState([]);
+    const [nuevoDesde, setNuevoDesde] = useState('');
+    const [nuevoHasta, setNuevoHasta] = useState('');
+    const [comentario, setComentario] = useState('');
+    const [envio, setEnvio] = useState({ estado: 'listo', mensaje: '' });
+
+    const marcar = (i, cambios) => setMarcas((m) => m.map((x, j) => (j === i ? { ...x, ...cambios } : x)));
+    const nFalsos = marcas.filter((m) => m.estado === 'falso').length;
+    const nAjustes = marcas.filter((m) => m.estado === 'ajustado').length;
+    const hayCambios = nFalsos + nAjustes + faltan.length > 0 || comentario.trim();
+
+    const anadirFalta = () => {
+        const a = leerTiempo(nuevoDesde);
+        const b = leerTiempo(nuevoHasta);
+        if (a === null || b === null || b <= a) {
+            setEnvio({ estado: 'listo', mensaje: 'Escribe el inicio y el fin del punto que falta, p. ej. 12:30 y 12:41.' });
+            return;
+        }
+        setFaltan((f) => [...f, { inicio: a, fin: b }].sort((x, y) => x.inicio - y.inicio));
+        setNuevoDesde('');
+        setNuevoHasta('');
+        setEnvio({ estado: 'listo', mensaje: '' });
+    };
+
+    const enviar = async () => {
+        setEnvio({ estado: 'enviando', mensaje: '' });
+        try {
+            const res = await fetch(`${base}/trabajo/senales`, { headers: { 'X-Codigo': codigo || '' } });
+            if (!res.ok) throw new Error('No se han podido leer las señales del recorte en este PC.');
+            const senales = await res.blob();
+            const datos = {
+                version_app: version,
+                modo: r.modo,
+                duracion: r.duracion_original_s,
+                empieza_en: r.empieza_en || 0,
+                margenes: r.margenes || {},
+                dispositivo: 'PC Windows',
+                comentario: comentario.trim(),
+                rallies: r.tramos.map((t, i) => {
+                    const m = marcas[i];
+                    const x = { inicio: t.inicio, fin: t.fin, confianza: t.confianza, estado: m.estado };
+                    if (m.estado === 'ajustado') {
+                        x.inicio_corregido = m.inicio;
+                        x.fin_corregido = m.fin;
+                    }
+                    return x;
+                }),
+                faltan,
+            };
+            const fd = new FormData();
+            fd.append('datos', JSON.stringify(datos));
+            fd.append('senales', senales, 'senales.npz');
+            const resp = await axios.post(route('video-cutter.correcciones'), fd);
+            setEnvio({ estado: 'enviado', mensaje: resp.data?.mensaje || '¡Gracias!' });
+        } catch (e) {
+            const msg = e.response?.data?.message || e.message || 'Error al enviar';
+            setEnvio({ estado: 'listo', mensaje: msg });
+        }
+    };
+
+    if (!r.senales) {
+        return (
+            <Tarjeta titulo="Revisar los clips">
+                <Aviso tipo="alerta">
+                    Para poder enviar correcciones, actualiza LCBV-Herramienta de Recorte a la última versión (botón
+                    «Descargar instalador») y vuelve a recortar el vídeo.
+                </Aviso>
+            </Tarjeta>
+        );
+    }
+
+    return (
+        <Tarjeta titulo="Revisar los clips">
+            <p className="text-sm text-gray-600 mb-4">
+                ¿Algún clip no es un punto, empieza tarde o acaba pronto? Márcalo y envíanoslo: con tus correcciones
+                el recorte automático mejora para todos. Los que no marques se consideran correctos.
+            </p>
             <div className="overflow-x-auto">
                 <table className="min-w-full text-sm">
                     <thead>
                         <tr className="text-left text-gray-500 border-b">
-                            <th className="py-2 pr-4">#</th>
-                            <th className="py-2 pr-4">Inicio</th>
-                            <th className="py-2 pr-4">Fin</th>
-                            <th className="py-2 pr-4">Duración</th>
-                            <th className="py-2 pr-4">Confianza</th>
+                            <th className="py-2 pr-3">#</th>
+                            <th className="py-2 pr-3">Inicio</th>
+                            <th className="py-2 pr-3">Fin</th>
+                            <th className="py-2 pr-3">Duración</th>
+                            <th className="py-2 pr-3">Confianza</th>
+                            <th className="py-2 pr-3">Revisión</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {r.tramos.map((t, i) => (
-                            <tr key={i} className={`border-b ${t.confianza < 0.6 ? 'bg-amber-50' : ''}`}>
-                                <td className="py-1.5 pr-4">{i + 1}</td>
-                                <td className="py-1.5 pr-4 font-mono">{formatoHms(t.inicio)}</td>
-                                <td className="py-1.5 pr-4 font-mono">{formatoHms(t.fin)}</td>
-                                <td className="py-1.5 pr-4">{(t.fin - t.inicio).toFixed(1)} s</td>
-                                <td className="py-1.5 pr-4">{Math.round(t.confianza * 100)} %</td>
-                            </tr>
-                        ))}
+                        {r.tramos.map((t, i) => {
+                            const m = marcas[i];
+                            const fondo =
+                                m.estado === 'falso' ? 'bg-red-50' : m.estado === 'ajustado' ? 'bg-amber-50' : t.confianza < 0.6 ? 'bg-amber-50/40' : '';
+                            return (
+                                <React.Fragment key={i}>
+                                    <tr className={`border-b ${fondo}`}>
+                                        <td className="py-1.5 pr-3">{i + 1}</td>
+                                        <td className={`py-1.5 pr-3 font-mono ${m.estado === 'falso' ? 'line-through text-gray-400' : ''}`}>
+                                            {formatoHms(m.estado === 'ajustado' ? m.inicio : t.inicio)}
+                                        </td>
+                                        <td className={`py-1.5 pr-3 font-mono ${m.estado === 'falso' ? 'line-through text-gray-400' : ''}`}>
+                                            {formatoHms(m.estado === 'ajustado' ? m.fin : t.fin)}
+                                        </td>
+                                        <td className="py-1.5 pr-3">{(t.fin - t.inicio).toFixed(1)} s</td>
+                                        <td className="py-1.5 pr-3">{Math.round(t.confianza * 100)} %</td>
+                                        <td className="py-1.5 pr-3">
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {hayClips && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => onAbrirClip(i + 1)}
+                                                        className="px-2 py-1 rounded border border-gray-300 text-xs hover:bg-gray-50"
+                                                    >
+                                                        ▶ Ver
+                                                    </button>
+                                                )}
+                                                <button
+                                                    type="button"
+                                                    onClick={() => marcar(i, { estado: m.estado === 'falso' ? 'ok' : 'falso' })}
+                                                    className={`px-2 py-1 rounded text-xs border ${
+                                                        m.estado === 'falso'
+                                                            ? 'bg-red-600 border-red-600 text-white'
+                                                            : 'border-gray-300 hover:bg-red-50'
+                                                    }`}
+                                                >
+                                                    ✗ No es un punto
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setAjustando(ajustando === i ? null : i);
+                                                        if (m.estado !== 'ajustado')
+                                                            marcar(i, { estado: 'ajustado', inicio: t.inicio, fin: t.fin });
+                                                    }}
+                                                    className={`px-2 py-1 rounded text-xs border ${
+                                                        m.estado === 'ajustado'
+                                                            ? 'bg-amber-500 border-amber-500 text-white'
+                                                            : 'border-gray-300 hover:bg-amber-50'
+                                                    }`}
+                                                >
+                                                    ↔ Ajustar
+                                                </button>
+                                                {m.estado !== 'ok' && (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => {
+                                                            marcar(i, { estado: 'ok' });
+                                                            setAjustando(null);
+                                                        }}
+                                                        className="px-2 py-1 text-xs text-gray-500 underline"
+                                                    >
+                                                        deshacer
+                                                    </button>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {ajustando === i && m.estado === 'ajustado' && (
+                                        <tr className="bg-amber-50 border-b">
+                                            <td />
+                                            <td colSpan={5} className="py-2 pr-3">
+                                                <div className="flex flex-wrap items-center gap-2 text-sm">
+                                                    <span className="text-gray-700">El punto va de</span>
+                                                    <AjusteTiempo valor={m.inicio} onCambio={(v) => marcar(i, { inicio: v })} />
+                                                    <span className="text-gray-700">a</span>
+                                                    <AjusteTiempo valor={m.fin} onCambio={(v) => marcar(i, { fin: v })} />
+                                                    <span className="text-xs text-gray-500">(tiempos del vídeo original)</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    )}
+                                </React.Fragment>
+                            );
+                        })}
                     </tbody>
                 </table>
             </div>
+
+            <div className="mt-6">
+                <h4 className="font-semibold text-gray-900 mb-1">¿Falta algún punto?</h4>
+                <p className="text-sm text-gray-600 mb-2">Indica dónde empieza y acaba en el vídeo original.</p>
+                {faltan.length > 0 && (
+                    <ul className="mb-2 text-sm space-y-1">
+                        {faltan.map((f, i) => (
+                            <li key={i} className="flex items-center gap-3">
+                                <span className="font-mono">
+                                    {formatoHms(f.inicio)} – {formatoHms(f.fin)}
+                                </span>
+                                <button
+                                    type="button"
+                                    className="text-xs text-red-600 underline"
+                                    onClick={() => setFaltan((x) => x.filter((_, j) => j !== i))}
+                                >
+                                    quitar
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <div className="flex flex-wrap items-end gap-2">
+                    <TextInput className="w-28" placeholder="Desde 12:30" value={nuevoDesde} onChange={(e) => setNuevoDesde(e.target.value)} />
+                    <TextInput className="w-28" placeholder="Hasta 12:41" value={nuevoHasta} onChange={(e) => setNuevoHasta(e.target.value)} />
+                    <SecondaryButton onClick={anadirFalta}>Añadir</SecondaryButton>
+                </div>
+            </div>
+
+            <div className="mt-6">
+                <InputLabel htmlFor="comentario" value="Comentario (opcional)" />
+                <textarea
+                    id="comentario"
+                    rows={2}
+                    maxLength={1000}
+                    className="mt-1 block w-full border-gray-300 rounded-md shadow-sm text-sm focus:border-indigo-500 focus:ring-indigo-500"
+                    placeholder="Ej. cámara detrás del fondo, partido sin árbitro, mucho viento…"
+                    value={comentario}
+                    onChange={(e) => setComentario(e.target.value)}
+                />
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+                {envio.estado === 'enviado' ? (
+                    <Aviso tipo="ok">{envio.mensaje}</Aviso>
+                ) : (
+                    <>
+                        <PrimaryButton onClick={enviar} disabled={envio.estado === 'enviando'}>
+                            {envio.estado === 'enviando'
+                                ? 'Enviando…'
+                                : hayCambios
+                                ? `Enviar correcciones (${nFalsos} falsos, ${nAjustes} ajustes, ${faltan.length} faltan)`
+                                : 'Están todos bien: enviar confirmación'}
+                        </PrimaryButton>
+                        {envio.mensaje && <span className="text-sm text-red-600">{envio.mensaje}</span>}
+                    </>
+                )}
+            </div>
+            <p className="text-xs text-gray-500 mt-3">
+                Se envían las señales de movimiento y sonido que ha calculado el programa (unos 1-2 MB), los tiempos de
+                los clips y tus marcas. <strong>Nunca se envía el vídeo</strong> ni ninguna imagen.
+            </p>
         </Tarjeta>
+    );
+}
+
+/** Campo de tiempo con botones de ±0,5 s. */
+function AjusteTiempo({ valor, onCambio }) {
+    const [texto, setTexto] = useState(formatoHms(valor));
+    useEffect(() => setTexto(formatoHms(valor)), [valor]);
+    const paso = (d) => onCambio(Math.max(0, Math.round((valor + d) * 10) / 10));
+    return (
+        <span className="inline-flex items-center gap-1">
+            <button type="button" className="px-2 py-1 rounded border border-gray-300 bg-white text-xs" onClick={() => paso(-0.5)}>
+                −0,5 s
+            </button>
+            <input
+                className="w-24 border-gray-300 rounded-md text-sm font-mono py-1"
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                onBlur={() => {
+                    const v = leerTiempo(texto);
+                    if (v === null) setTexto(formatoHms(valor));
+                    else onCambio(v);
+                }}
+            />
+            <button type="button" className="px-2 py-1 rounded border border-gray-300 bg-white text-xs" onClick={() => paso(0.5)}>
+                +0,5 s
+            </button>
+        </span>
     );
 }
 
@@ -594,6 +865,8 @@ export default function Index({ auth, agente }) {
     };
 
     const abrirCarpeta = () => llamarAgente(base, '/abrir-carpeta', codigo, { method: 'POST' }).catch(() => {});
+    const abrirClip = (n) =>
+        llamarAgente(base, '/abrir-clip', codigo, { method: 'POST', body: { n } }).catch((e) => window.alert(e.message));
 
     let contenido;
     if (enMovil) {
@@ -608,7 +881,15 @@ export default function Index({ auth, agente }) {
         contenido = <Progreso trabajo={trabajo} onCancelar={cancelar} />;
     } else if (verResultado && trabajo && trabajo.estado !== 'inactivo') {
         contenido = (
-            <Resultado trabajo={trabajo} onAbrirCarpeta={abrirCarpeta} onNuevo={() => setVerResultado(false)} />
+            <Resultado
+                trabajo={trabajo}
+                base={base}
+                codigo={codigo}
+                version={version}
+                onAbrirCarpeta={abrirCarpeta}
+                onAbrirClip={abrirClip}
+                onNuevo={() => setVerResultado(false)}
+            />
         );
     } else {
         contenido = (

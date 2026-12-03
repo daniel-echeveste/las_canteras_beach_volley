@@ -98,6 +98,10 @@ Route::middleware('auth')->group(function () {
     // (admin, club o jugador)
     Route::middleware(['verified', 'role:admin,club,jugador'])->group(function () {
         Route::get('/herramientas/recortar-videos', [VideoCutterController::class, 'index'])->name('video-cutter.index');
+        // Correcciones de un recorte (señales + marcas, nunca el vídeo) para mejorar el detector
+        Route::post('/herramientas/recortar-videos/correcciones', [\App\Http\Controllers\CorreccionRecorteController::class, 'storeWeb'])
+            ->middleware('throttle:20,60')
+            ->name('video-cutter.correcciones');
     });
 
     // Panel de administración: solo administradores con el correo confirmado
@@ -106,6 +110,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('matches', \App\Http\Controllers\Admin\MatchController::class);
         Route::get('/ads', [\App\Http\Controllers\Admin\AdSettingsController::class, 'index'])->name('ads.index');
         Route::post('/ads', [\App\Http\Controllers\Admin\AdSettingsController::class, 'update'])->name('ads.update');
+        Route::get('/correcciones', [\App\Http\Controllers\Admin\CorreccionRecorteController::class, 'index'])->name('correcciones.index');
+        Route::get('/correcciones/descargar', [\App\Http\Controllers\Admin\CorreccionRecorteController::class, 'descargar'])->name('correcciones.descargar');
+        Route::patch('/correcciones/{correccion}', [\App\Http\Controllers\Admin\CorreccionRecorteController::class, 'update'])->name('correcciones.update');
+        Route::delete('/correcciones/{correccion}', [\App\Http\Controllers\Admin\CorreccionRecorteController::class, 'destroy'])->name('correcciones.destroy');
     });
 });
 

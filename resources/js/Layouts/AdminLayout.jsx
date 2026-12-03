@@ -10,6 +10,7 @@ const SECCIONES = [
     { nombre: 'Blog Posts', ruta: 'admin.posts.index', activa: 'admin.posts.*', soloAdmin: true },
     { nombre: 'Liga Autonómica', ruta: 'admin.matches.index', activa: 'admin.matches.*', soloAdmin: true },
     { nombre: 'Anuncios', ruta: 'admin.ads.index', activa: 'admin.ads.*', soloAdmin: true },
+    { nombre: 'Correcciones', ruta: 'admin.correcciones.index', activa: 'admin.correcciones.*', soloAdmin: true },
     { nombre: 'Recortar vídeos', ruta: 'video-cutter.index', activa: 'video-cutter.*', soloAdmin: false },
 ];
 
