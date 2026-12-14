@@ -20,7 +20,7 @@ SELECT * FROM (SELECT
 <h2>🚀 Una web nueva para seguirlo todo</h2>
 <p>Hemos rediseñado todas las secciones para que encuentres lo que buscas más rápido, también desde el móvil:</p>
 <ul>
-<li><strong>Liga actualizada automáticamente:</strong> calendario, resultados y clasificación oficial se actualizan cada semana con los datos de la Federación Canaria de Voleibol. Se acabó esperar a que alguien los copie a mano.</li>
+<li><strong>Liga actualizada automáticamente:</strong> calendario, resultados y clasificación oficial se actualizan cada día con los datos de la Federación Canaria de Voleibol. Se acabó esperar a que alguien los copie a mano.</li>
 <li><strong>Filtra por tu equipo:</strong> elige un equipo y verás solo sus partidos, su posición y su racha de resultados.</li>
 <li><strong>Próximos partidos y últimos resultados</strong> de un vistazo, con la playa de cada partido enlazada en el mapa.</li>
 <li><strong>Ranking nacional</strong> con buscador y el historial de torneos de cada jugador o jugadora.</li>

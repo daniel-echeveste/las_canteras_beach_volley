@@ -245,7 +245,7 @@ class LeveradeLeagueService
     private function get(string $path, array $query = []): array
     {
         $response = Http::acceptJson()
-            ->withHeaders(['User-Agent' => 'LasCanterasBeachVolley/1.0 (weekly sync)'])
+            ->withHeaders(['User-Agent' => 'LasCanterasBeachVolley/1.0 (daily sync)'])
             ->timeout(30)
             ->retry(3, 2000)
             ->get(config('league.api_url') . $path, $query);

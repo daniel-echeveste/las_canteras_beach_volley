@@ -19,6 +19,7 @@ export const NAV_LINKS = [
     { name: "Calendario", href: "/calendario" },
     { name: "Tienda", href: "/tienda", devOnly: true },
     { name: "Previsión", href: "/forecast" },
+    { name: "Recortar vídeos", href: "/herramientas/recortar-videos" },
     { name: "Webcams", href: "/webcams", devOnly: true },
     { name: "3D", href: "/webgl", devOnly: true },
 ];

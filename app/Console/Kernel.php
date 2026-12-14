@@ -12,10 +12,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
-        // Liga 2ª División: una sola sincronización semanal con la API de
-        // Leverade, los lunes a las 02:00 (hora canaria).
+        // Liga 2ª División: una sincronización diaria con la API de Leverade
+        // a la hora de config('league.sync_time') (hora canaria).
         $schedule->command('league:sync')
-            ->weeklyOn(1, '02:00')
+            ->dailyAt(config('league.sync_time'))
             ->timezone(config('league.timezone'))
             ->withoutOverlapping();
     }

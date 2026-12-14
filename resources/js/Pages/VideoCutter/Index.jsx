@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import AdminLayout from '@/Layouts/AdminLayout';
-import { Head } from '@inertiajs/react';
+import { Link } from '@inertiajs/react';
+import { PageShell, PageHero } from '@/Components/ui';
 import InputLabel from '@/Components/InputLabel';
 import TextInput from '@/Components/TextInput';
 import PrimaryButton from '@/Components/PrimaryButton';
@@ -212,6 +212,9 @@ function Formulario({ base, codigo, onLanzado }) {
     const [modo, setModo] = useState('auto');
     const [soloTiempos, setSoloTiempos] = useState(false);
     const [clips, setClips] = useState(true);
+    const [highlights, setHighlights] = useState('');
+    const [encuadre, setEncuadre] = useState('completo');
+    const [titulo, setTitulo] = useState('');
     const [eligiendo, setEligiendo] = useState(null);
     const [enviando, setEnviando] = useState(false);
     const [error, setError] = useState('');
@@ -250,6 +253,9 @@ function Formulario({ base, codigo, onLanzado }) {
                     modo,
                     solo_tiempos: soloTiempos,
                     sin_clips: !clips,
+                    highlights: highlights || undefined,
+                    encuadre,
+                    titulo: titulo.trim() || undefined,
                 },
             });
             if (salida) guardarLocal(CLAVE_CARPETA, salida);
@@ -346,6 +352,16 @@ function Formulario({ base, codigo, onLanzado }) {
                     </label>
                 </div>
 
+                <OpcionesHighlights
+                    formato={highlights}
+                    setFormato={setHighlights}
+                    encuadre={encuadre}
+                    setEncuadre={setEncuadre}
+                    titulo={titulo}
+                    setTitulo={setTitulo}
+                    opcional
+                />
+
                 {error && <Aviso tipo="error">{error}</Aviso>}
 
                 <PrimaryButton disabled={!video || enviando}>{enviando ? 'Iniciando…' : 'Recortar'}</PrimaryButton>
@@ -361,7 +377,7 @@ function Progreso({ trabajo, onCancelar }) {
     const p = Math.min(100, Math.max(0, trabajo.progreso || 0));
     const restante = p > 3 ? (trabajo.segundos * (100 - p)) / p : null;
     return (
-        <Tarjeta titulo="Recortando…">
+        <Tarjeta titulo={trabajo.tipo === 'highlights' ? 'Montando el vídeo de mejores jugadas…' : 'Recortando…'}>
             <p className="text-sm text-gray-600 mb-1 break-all font-mono">{trabajo.parametros?.video}</p>
             <div className="w-full bg-gray-200 rounded-full h-4 mt-3 overflow-hidden">
                 <div className="bg-indigo-600 h-4 transition-all duration-500" style={{ width: `${p}%` }} />
@@ -393,11 +409,13 @@ function leerTiempo(texto) {
     return t.split(':').reduce((acc, parte) => acc * 60 + parseFloat(parte), 0);
 }
 
-function Resultado({ trabajo, base, codigo, version, onAbrirCarpeta, onAbrirClip, onNuevo }) {
+function Resultado({ trabajo, base, codigo, version, logueado, onAbrirCarpeta, onAbrirClip, onNuevo, onLanzado }) {
     const r = trabajo.resultado;
     const [verLog, setVerLog] = useState(false);
+    // Mientras se montan (o si fallan) los highlights, el recorte sigue a la vista
+    const deHighlights = trabajo.tipo === 'highlights' && r;
 
-    if (trabajo.estado !== 'terminado' || !r) {
+    if ((trabajo.estado !== 'terminado' && !deHighlights) || !r) {
         const tipo = trabajo.estado === 'cancelado' ? 'alerta' : 'error';
         return (
             <Tarjeta titulo={trabajo.estado === 'cancelado' ? 'Recorte cancelado' : 'No se ha podido recortar'}>
@@ -449,12 +467,15 @@ function Resultado({ trabajo, base, codigo, version, onAbrirCarpeta, onAbrirClip
                     <SecondaryButton onClick={onNuevo}>Recortar otro vídeo</SecondaryButton>
                 </div>
             </Tarjeta>
+            <Estadisticas base={base} codigo={codigo} version={version} r={r} />
+            <Highlights base={base} codigo={codigo} version={version} trabajo={trabajo} onLanzado={onLanzado} />
             <Revision
                 r={r}
                 base={base}
                 codigo={codigo}
                 version={version}
                 hayClips={hayClips}
+                logueado={logueado}
                 onAbrirClip={onAbrirClip}
             />
         </>
@@ -464,7 +485,7 @@ function Resultado({ trabajo, base, codigo, version, onAbrirCarpeta, onAbrirClip
 // ----------------------------------------------------------------------------
 // Revisión de los clips y envío de correcciones
 // ----------------------------------------------------------------------------
-function Revision({ r, base, codigo, version, hayClips, onAbrirClip }) {
+function Revision({ r, base, codigo, version, hayClips, logueado, onAbrirClip }) {
     const [marcas, setMarcas] = useState(() => r.tramos.map(() => ({ estado: 'ok' })));
     const [ajustando, setAjustando] = useState(null);
     const [faltan, setFaltan] = useState([]);
@@ -522,7 +543,13 @@ function Revision({ r, base, codigo, version, hayClips, onAbrirClip }) {
             const resp = await axios.post(route('video-cutter.correcciones'), fd);
             setEnvio({ estado: 'enviado', mensaje: resp.data?.mensaje || '¡Gracias!' });
         } catch (e) {
-            const msg = e.response?.data?.message || e.message || 'Error al enviar';
+            const st = e.response?.status;
+            const msg =
+                st === 401 || st === 419
+                    ? 'Inicia sesión para enviar correcciones (enlace de arriba) y vuelve a pulsar el botón.'
+                    : st === 403
+                    ? 'Confirma tu correo electrónico para poder enviar correcciones.'
+                    : e.response?.data?.message || e.message || 'Error al enviar';
             setEnvio({ estado: 'listo', mensaje: msg });
         }
     };
@@ -687,6 +714,21 @@ function Revision({ r, base, codigo, version, hayClips, onAbrirClip }) {
                 />
             </div>
 
+            {!logueado && envio.estado !== 'enviado' && (
+                <div className="mt-5">
+                    <Aviso tipo="alerta">
+                        Para enviar correcciones necesitas una cuenta.{' '}
+                        <a href={route('login')} target="_blank" rel="noopener" className="font-semibold underline">
+                            Inicia sesión
+                        </a>{' '}
+                        o{' '}
+                        <a href={route('register')} target="_blank" rel="noopener" className="font-semibold underline">
+                            regístrate
+                        </a>{' '}
+                        (se abre en otra pestaña: tus marcas no se pierden) y después pulsa «Enviar».
+                    </Aviso>
+                </div>
+            )}
             <div className="mt-5 flex flex-wrap items-center gap-4">
                 {envio.estado === 'enviado' ? (
                     <Aviso tipo="ok">{envio.mensaje}</Aviso>
@@ -777,6 +819,574 @@ function EnMovil({ descargaUrl }) {
                     >
                         Descargar en Google Play
                     </a>
+                </div>
+            )}
+        </Tarjeta>
+    );
+}
+
+// ----------------------------------------------------------------------------
+// Estadísticas del partido y vídeo de mejores jugadas (agente 1.4.0 o posterior)
+// ----------------------------------------------------------------------------
+const VERSION_ESTADISTICAS = '1.4.0';
+const COLOR_A = '#257de0';
+const COLOR_B = '#f47230';
+const COMO = [
+    ['', '—'],
+    ['ace', 'Ace'],
+    ['ataque', 'Ataque'],
+    ['bloqueo', 'Bloqueo'],
+    ['error_saque', 'Error de saque rival'],
+    ['error_ataque', 'Error de ataque rival'],
+    ['error', 'Otro error rival'],
+    ['otro', 'Otro'],
+];
+
+function versionMinima(v, minima) {
+    const a = String(v || '0').split('.').map(Number);
+    const b = minima.split('.').map(Number);
+    for (let i = 0; i < 3; i++) {
+        if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+    }
+    return true;
+}
+
+function AvisoActualizar() {
+    return (
+        <Aviso tipo="alerta">
+            Actualiza LCBV-Herramienta de Recorte a la última versión (botón «Descargar instalador») para tener
+            estadísticas y vídeo de mejores jugadas.
+        </Aviso>
+    );
+}
+
+function OpcionesHighlights({ formato, setFormato, encuadre, setEncuadre, titulo, setTitulo, opcional = false }) {
+    const opciones = [
+        ...(opcional ? [['', 'No']] : []),
+        ['vertical', 'Vertical 9:16'],
+        ['horizontal', 'Horizontal 16:9'],
+        ['ambos', 'Los dos'],
+    ];
+    return (
+        <div className="space-y-3">
+            <div>
+                <span className="block text-sm font-medium text-gray-700">
+                    Vídeo de mejores jugadas para redes{opcional && ' (opcional)'}
+                </span>
+                <div className="mt-1 inline-flex flex-wrap rounded-md border border-gray-300 overflow-hidden">
+                    {opciones.map(([v, t]) => (
+                        <button
+                            key={v}
+                            type="button"
+                            onClick={() => setFormato(v)}
+                            className={`px-3 py-1.5 text-sm border-r last:border-r-0 border-gray-300 ${
+                                formato === v ? 'bg-indigo-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-50'
+                            }`}
+                        >
+                            {t}
+                        </button>
+                    ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-1">
+                    Elige solo las jugadas más largas e intensas. Vertical para Reels/TikTok/Shorts (máx. 60 s),
+                    horizontal para YouTube (máx. 90 s).
+                </p>
+            </div>
+            {formato && (
+                <div className="grid sm:grid-cols-2 gap-4">
+                    {formato !== 'horizontal' && (
+                        <div>
+                            <InputLabel htmlFor="encuadre" value="Encuadre vertical" />
+                            <select
+                                id="encuadre"
+                                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm text-sm"
+                                value={encuadre}
+                                onChange={(e) => setEncuadre(e.target.value)}
+                            >
+                                <option value="completo">Toda la pista (fondo desenfocado)</option>
+                                <option value="acercado">Más cerca, siguiendo la jugada</option>
+                            </select>
+                        </div>
+                    )}
+                    <div>
+                        <InputLabel htmlFor="titulo-hl" value="Texto arriba (opcional)" />
+                        <TextInput
+                            id="titulo-hl"
+                            className="mt-1 block w-full text-sm"
+                            value={titulo}
+                            maxLength={60}
+                            placeholder="Ej. Open LCBV · Final"
+                            onChange={(e) => setTitulo(e.target.value)}
+                        />
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+function Cifra({ valor, etiqueta }) {
+    return (
+        <div className="rounded-lg bg-gray-50 px-3 py-2.5">
+            <div className="text-xl font-semibold text-gray-900">{valor}</div>
+            <div className="text-xs text-gray-500 leading-tight mt-0.5">{etiqueta}</div>
+        </div>
+    );
+}
+
+/** Barras con la duración de cada rally (color = quién ganó el punto, si se ha anotado). */
+function GraficoRallies({ rallies, ganadores, equipos }) {
+    const W = 900;
+    const H = 180;
+    const ml = 34;
+    const mb = 20;
+    const mt = 8;
+    const n = rallies.length;
+    if (!n) return null;
+    const tope = Math.max(10, Math.ceil(Math.max(...rallies.map((f) => f.duracion)) / 10) * 10);
+    const paso = (W - ml) / n;
+    const ancho = Math.max(2, paso - 2);
+    const y = (v) => mt + (H - mt - mb) * (1 - v / tope);
+    const hayAnot = Object.keys(ganadores).length > 0;
+    const lineas = [];
+    for (let v = 0; v <= tope; v += tope <= 60 ? 10 : 20) lineas.push(v);
+    return (
+        <div>
+            {hayAnot && (
+                <div className="flex flex-wrap gap-4 text-xs text-gray-600 mb-1">
+                    <span>
+                        <span className="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style={{ background: COLOR_A }} />
+                        Punto {equipos.A}
+                    </span>
+                    <span>
+                        <span className="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style={{ background: COLOR_B }} />
+                        Punto {equipos.B}
+                    </span>
+                    <span>
+                        <span className="inline-block w-2.5 h-2.5 rounded-sm mr-1.5 bg-gray-300" />
+                        Sin anotar
+                    </span>
+                </div>
+            )}
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Duración de cada rally">
+                {lineas.map((v) => (
+                    <g key={v}>
+                        <line x1={ml} x2={W} y1={y(v)} y2={y(v)} stroke="#e5e7eb" />
+                        <text x={ml - 6} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#6b7280">
+                            {v}s
+                        </text>
+                    </g>
+                ))}
+                {rallies.map((f, k) => {
+                    const g = ganadores[f.rally];
+                    const color = g === 'A' ? COLOR_A : g === 'B' ? COLOR_B : hayAnot ? '#d1d5db' : COLOR_A;
+                    const h = Math.max(1, y(0) - y(f.duracion));
+                    const x = ml + k * paso + 1;
+                    return (
+                        <g key={f.rally}>
+                            <title>
+                                {`Rally ${f.rally} · ${formatoTiempo(f.inicio)} · ${f.duracion.toFixed(1)} s` +
+                                    (f.toques != null ? ` · ${f.toques} toques` : '') +
+                                    (g ? ` · punto ${equipos[g]}` : '')}
+                            </title>
+                            <rect x={ml + k * paso} y={mt} width={paso} height={H - mt - mb} fill="transparent" />
+                            <rect x={x} y={y(0) - h} width={ancho} height={h} rx={Math.min(3, ancho / 2)} fill={color} />
+                            {(n <= 40 || k % 5 === 4) && (
+                                <text x={x + ancho / 2} y={H - 5} textAnchor="middle" fontSize="10" fill="#6b7280">
+                                    {f.rally}
+                                </text>
+                            )}
+                        </g>
+                    );
+                })}
+            </svg>
+        </div>
+    );
+}
+
+function Estadisticas({ base, codigo, version, r }) {
+    const [est, setEst] = useState(null);
+    const [error, setError] = useState('');
+    const [anotando, setAnotando] = useState(false);
+    const [anot, setAnot] = useState(null);
+    const [guardando, setGuardando] = useState(false);
+    const compatible = versionMinima(version, VERSION_ESTADISTICAS);
+    const archivo = r.estadisticas?.json;
+
+    useEffect(() => {
+        if (!compatible || !archivo) return;
+        llamarAgente(base, '/trabajo/estadisticas', codigo)
+            .then((e) => {
+                setEst(e);
+                setAnot(e.anotaciones || { equipos: { A: 'Equipo A', B: 'Equipo B' }, primer_saque: 'A', puntos: {} });
+            })
+            .catch((e) => setError(e.message));
+    }, [base, codigo, compatible, archivo]);
+
+    if (!compatible) {
+        return (
+            <Tarjeta titulo="Estadísticas del partido">
+                <AvisoActualizar />
+            </Tarjeta>
+        );
+    }
+    if (!archivo) {
+        return (
+            <Tarjeta titulo="Estadísticas del partido">
+                <Aviso>Vuelve a recortar el vídeo para ver sus estadísticas.</Aviso>
+            </Tarjeta>
+        );
+    }
+    if (!est) {
+        return (
+            <Tarjeta titulo="Estadísticas del partido">
+                {error ? <Aviso tipo="error">{error}</Aviso> : <p className="text-sm text-gray-500">Cargando…</p>}
+            </Tarjeta>
+        );
+    }
+
+    const a = est.automaticas;
+    const an = est.anotadas;
+    const equipos = (est.anotaciones || anot)?.equipos || { A: 'Equipo A', B: 'Equipo B' };
+    const ganadores = {};
+    (an?.sets || []).forEach((s) => s.puntos.forEach((p) => (ganadores[p.rally] = p.ganador)));
+
+    const cambiarPunto = (rally, campo, valor) =>
+        setAnot((x) => ({
+            ...x,
+            puntos: { ...x.puntos, [rally]: { ...(x.puntos[rally] || {}), [campo]: valor } },
+        }));
+
+    const guardar = async () => {
+        setGuardando(true);
+        setError('');
+        try {
+            const e = await llamarAgente(base, '/trabajo/anotaciones', codigo, { method: 'POST', body: anot });
+            setEst(e);
+            setAnotando(false);
+        } catch (e2) {
+            setError(e2.message);
+        } finally {
+            setGuardando(false);
+        }
+    };
+    const abrirInforme = () =>
+        llamarAgente(base, '/abrir-archivo', codigo, { method: 'POST', body: { que: 'estadisticas' } }).catch((e) =>
+            window.alert(e.message),
+        );
+
+    const pct = (v) => (v == null ? '—' : `${Math.round(v)} %`);
+    const filasComparativa = [
+        ['Puntos', 'puntos'],
+        ['Side-out % (gana el punto recibiendo)', 'side_out_pct', pct],
+        ['% de punto al saque', 'punto_saque_pct', pct],
+        ['Aces', 'aces'],
+        ['Errores de saque', 'errores_saque'],
+        ['Puntos de ataque', 'puntos_ataque'],
+        ['Puntos de bloqueo', 'puntos_bloqueo'],
+        ['Errores de ataque', 'errores_ataque'],
+        ['Errores cometidos (total)', 'errores_total'],
+        ['Racha máxima', 'racha_max'],
+        ['Mayor ventaja', 'ventaja_max'],
+    ];
+
+    return (
+        <Tarjeta titulo="Estadísticas del partido">
+            {an?.sets?.length > 0 && (
+                <p className="mb-4 text-base">
+                    <strong>{equipos.A}</strong>{' '}
+                    {an.sets.map((s) => `${s.A}-${s.B}${s.ganador ? '' : ' (en juego)'}`).join(' · ')}{' '}
+                    <strong>{equipos.B}</strong>
+                </p>
+            )}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                <Cifra valor={a.rallies} etiqueta="rallies" />
+                <Cifra
+                    valor={`${Math.round(a.juego_efectivo_pct)} %`}
+                    etiqueta={`juego efectivo (${formatoTiempo(a.tiempo_juego_s)})`}
+                />
+                <Cifra valor={`${a.duracion_media_s.toFixed(1)} s`} etiqueta="duración media del rally" />
+                <Cifra valor={`${a.duracion_maxima_s.toFixed(1)} s`} etiqueta={`rally más largo (nº ${a.rally_mas_largo})`} />
+                {a.toques_media != null && (
+                    <Cifra valor={a.toques_media.toFixed(1)} etiqueta="toques por rally (por el sonido)" />
+                )}
+                <Cifra valor={Math.round(a.rallies_por_hora)} etiqueta="rallies por hora" />
+                {a.descanso_medio_s != null && (
+                    <Cifra valor={`${Math.round(a.descanso_medio_s)} s`} etiqueta="descanso entre puntos" />
+                )}
+                {a.evolucion_tercios_s && (
+                    <Cifra
+                        valor={`${a.evolucion_tercios_s.map((v) => Math.round(v)).join('→')} s`}
+                        etiqueta="duración media por tercios"
+                    />
+                )}
+            </div>
+            <GraficoRallies rallies={est.rallies} ganadores={ganadores} equipos={equipos} />
+
+            {an && (
+                <div className="overflow-x-auto mt-5">
+                    <table className="min-w-full text-sm">
+                        <thead>
+                            <tr className="text-gray-500 border-b">
+                                <th className="py-2 pr-3 text-left font-medium" />
+                                <th className="py-2 px-3 text-right font-medium">{equipos.A}</th>
+                                <th className="py-2 px-3 text-right font-medium">{equipos.B}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {filasComparativa.map(([nombre, k, fmt]) => (
+                                <tr key={k} className="border-b last:border-0">
+                                    <td className="py-1.5 pr-3">{nombre}</td>
+                                    <td className="py-1.5 px-3 text-right tabular-nums">{(fmt || String)(an.equipos.A[k])}</td>
+                                    <td className="py-1.5 px-3 text-right tabular-nums">{(fmt || String)(an.equipos.B[k])}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <p className="text-xs text-gray-500 mt-2">
+                        {an.puntos_anotados} puntos anotados · cambios de líder: {an.cambios_de_lider}
+                    </p>
+                </div>
+            )}
+
+            <div className="flex flex-wrap gap-3 mt-5">
+                <SecondaryButton onClick={abrirInforme}>Abrir informe completo</SecondaryButton>
+                <SecondaryButton onClick={() => setAnotando(!anotando)}>
+                    {anotando ? 'Cerrar anotación' : an ? 'Editar quién gana cada punto' : 'Anotar quién gana cada punto'}
+                </SecondaryButton>
+            </div>
+            {!an && !anotando && (
+                <p className="text-xs text-gray-500 mt-2">
+                    Indica quién gana cada punto (y cómo) para ver side-out, aces, errores, rachas y marcador.
+                </p>
+            )}
+            {error && (
+                <div className="mt-3">
+                    <Aviso tipo="error">{error}</Aviso>
+                </div>
+            )}
+
+            {anotando && anot && (
+                <div className="mt-5 border-t pt-5">
+                    <div className="grid sm:grid-cols-3 gap-4 mb-4">
+                        {['A', 'B'].map((k) => (
+                            <div key={k}>
+                                <InputLabel value={`Equipo ${k}`} />
+                                <TextInput
+                                    className="mt-1 block w-full text-sm"
+                                    value={anot.equipos[k]}
+                                    maxLength={40}
+                                    onChange={(e) => setAnot({ ...anot, equipos: { ...anot.equipos, [k]: e.target.value } })}
+                                />
+                            </div>
+                        ))}
+                        <div>
+                            <InputLabel value="Saca primero" />
+                            <select
+                                className="mt-1 block w-full border-gray-300 rounded-md shadow-sm text-sm"
+                                value={anot.primer_saque || ''}
+                                onChange={(e) => setAnot({ ...anot, primer_saque: e.target.value })}
+                            >
+                                <option value="A">{anot.equipos.A}</option>
+                                <option value="B">{anot.equipos.B}</option>
+                                <option value="">No lo sé</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto max-h-[28rem] overflow-y-auto">
+                        <table className="min-w-full text-sm">
+                            <thead className="sticky top-0 bg-white">
+                                <tr className="text-left text-gray-500 border-b">
+                                    <th className="py-2 pr-3">#</th>
+                                    <th className="py-2 pr-3">Inicio</th>
+                                    <th className="py-2 pr-3">Punto para</th>
+                                    <th className="py-2 pr-3">Cómo</th>
+                                    <th className="py-2 pr-3">Jugador</th>
+                                    <th className="py-2 pr-3">No es un punto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {est.rallies.map((f) => {
+                                    const p = anot.puntos[f.rally] || {};
+                                    return (
+                                        <tr key={f.rally} className={`border-b ${p.descartar ? 'opacity-50' : ''}`}>
+                                            <td className="py-1.5 pr-3">{f.rally}</td>
+                                            <td className="py-1.5 pr-3 font-mono">{formatoTiempo(f.inicio)}</td>
+                                            <td className="py-1.5 pr-3 whitespace-nowrap">
+                                                {['A', 'B'].map((k) => (
+                                                    <button
+                                                        key={k}
+                                                        type="button"
+                                                        onClick={() => cambiarPunto(f.rally, 'ganador', p.ganador === k ? '' : k)}
+                                                        className="px-2 py-1 mr-1 rounded border text-xs"
+                                                        style={
+                                                            p.ganador === k
+                                                                ? {
+                                                                      background: k === 'A' ? COLOR_A : COLOR_B,
+                                                                      borderColor: 'transparent',
+                                                                      color: '#fff',
+                                                                  }
+                                                                : { borderColor: '#d1d5db' }
+                                                        }
+                                                    >
+                                                        {anot.equipos[k]}
+                                                    </button>
+                                                ))}
+                                            </td>
+                                            <td className="py-1.5 pr-3">
+                                                <select
+                                                    className="border-gray-300 rounded-md text-xs py-1"
+                                                    value={p.como || ''}
+                                                    onChange={(e) => cambiarPunto(f.rally, 'como', e.target.value)}
+                                                >
+                                                    {COMO.map(([v, t]) => (
+                                                        <option key={v} value={v}>
+                                                            {t}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </td>
+                                            <td className="py-1.5 pr-3">
+                                                <input
+                                                    className="w-28 border-gray-300 rounded-md text-xs py-1"
+                                                    value={p.jugador || ''}
+                                                    maxLength={40}
+                                                    placeholder="(opcional)"
+                                                    onChange={(e) => cambiarPunto(f.rally, 'jugador', e.target.value)}
+                                                />
+                                            </td>
+                                            <td className="py-1.5 pr-3">
+                                                <Checkbox
+                                                    checked={Boolean(p.descartar)}
+                                                    onChange={(e) => cambiarPunto(f.rally, 'descartar', e.target.checked)}
+                                                />
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2">
+                        «Cómo» es desde el punto de vista del que gana el punto (p. ej. «Error de saque rival»). En los
+                        errores, el jugador es el que falla. Quién saca se calcula solo.
+                    </p>
+                    <div className="mt-4">
+                        <PrimaryButton onClick={guardar} disabled={guardando}>
+                            {guardando ? 'Calculando…' : 'Guardar y calcular'}
+                        </PrimaryButton>
+                    </div>
+                </div>
+            )}
+        </Tarjeta>
+    );
+}
+
+function Highlights({ base, codigo, version, trabajo, onLanzado }) {
+    const [formato, setFormato] = useState('vertical');
+    const [encuadre, setEncuadre] = useState('completo');
+    const [titulo, setTitulo] = useState('');
+    const [maxSeg, setMaxSeg] = useState('');
+    const [error, setError] = useState('');
+    const [enviando, setEnviando] = useState(false);
+    const compatible = versionMinima(version, VERSION_ESTADISTICAS);
+    const hechos = trabajo.resultado?.highlights || [];
+    const enCurso = trabajo.tipo === 'highlights' && trabajo.estado === 'ejecutando';
+    const fallo = trabajo.tipo === 'highlights' && trabajo.estado === 'error';
+
+    if (!compatible) {
+        return (
+            <Tarjeta titulo="Vídeo de mejores jugadas">
+                <AvisoActualizar />
+            </Tarjeta>
+        );
+    }
+
+    const crear = async () => {
+        setEnviando(true);
+        setError('');
+        try {
+            await llamarAgente(base, '/trabajo/highlights', codigo, {
+                method: 'POST',
+                body: {
+                    formato,
+                    encuadre,
+                    titulo: titulo.trim() || undefined,
+                    max_segundos: maxSeg ? Number(maxSeg) : undefined,
+                },
+            });
+            onLanzado();
+        } catch (e) {
+            setError(e.message);
+        } finally {
+            setEnviando(false);
+        }
+    };
+    const abrir = (f) =>
+        llamarAgente(base, '/abrir-archivo', codigo, { method: 'POST', body: { que: `highlights_${f}` } }).catch((e) =>
+            window.alert(e.message),
+        );
+
+    return (
+        <Tarjeta titulo="Vídeo de mejores jugadas">
+            {hechos.length > 0 && (
+                <div className="mb-5 space-y-2">
+                    {hechos.map((h) => (
+                        <div key={h.formato} className="flex flex-wrap items-center gap-3 rounded-md bg-gray-50 px-3 py-2">
+                            <span className="text-sm">
+                                <strong>{h.formato === 'vertical' ? 'Vertical 9:16' : 'Horizontal 16:9'}</strong> ·{' '}
+                                {formatoTiempo(h.segundos)} · rallies {h.rallies.join(', ')}
+                            </span>
+                            <PrimaryButton onClick={() => abrir(h.formato)}>▶ Ver</PrimaryButton>
+                        </div>
+                    ))}
+                    <p className="text-xs text-gray-500">Está en la carpeta de resultados, listo para subir a redes.</p>
+                </div>
+            )}
+            {enCurso ? (
+                <div>
+                    <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                        <div
+                            className="bg-indigo-600 h-3 transition-all duration-500"
+                            style={{ width: `${trabajo.progreso || 0}%` }}
+                        />
+                    </div>
+                    <p className="text-sm text-gray-600 mt-2">
+                        {trabajo.mensaje || 'Montando…'} — {Math.round(trabajo.progreso || 0)} %
+                    </p>
+                </div>
+            ) : (
+                <div className="space-y-4 max-w-3xl">
+                    <OpcionesHighlights
+                        formato={formato}
+                        setFormato={setFormato}
+                        encuadre={encuadre}
+                        setEncuadre={setEncuadre}
+                        titulo={titulo}
+                        setTitulo={setTitulo}
+                    />
+                    <div className="max-w-xs">
+                        <InputLabel htmlFor="max-hl" value="Duración máxima en segundos (opcional)" />
+                        <TextInput
+                            id="max-hl"
+                            type="number"
+                            min="10"
+                            max="600"
+                            className="mt-1 block w-full text-sm"
+                            value={maxSeg}
+                            placeholder="60 vertical · 90 horizontal"
+                            onChange={(e) => setMaxSeg(e.target.value)}
+                        />
+                    </div>
+                    {fallo && <Aviso tipo="error">{trabajo.mensaje}</Aviso>}
+                    {error && <Aviso tipo="error">{error}</Aviso>}
+                    <PrimaryButton onClick={crear} disabled={enviando}>
+                        {enviando ? 'Iniciando…' : hechos.length ? 'Crear otro' : 'Crear vídeo'}
+                    </PrimaryButton>
+                    <p className="text-xs text-gray-500">
+                        Si has anotado quién gana cada punto, cada jugada lleva su rótulo («Ace · Pepe») y no salen los
+                        clips marcados como «no es un punto».
+                    </p>
                 </div>
             )}
         </Tarjeta>
@@ -891,7 +1501,7 @@ export default function Index({ auth, agente }) {
         contenido = <SinAgente descargaUrl={agente.descargaUrl} onReintentar={comprobar} />;
     } else if (conexion === 'sin-emparejar') {
         contenido = <Emparejar onEmparejar={emparejar} error={errorCodigo} />;
-    } else if (ejecutando) {
+    } else if (ejecutando && !(trabajo.tipo === 'highlights' && verResultado)) {
         contenido = <Progreso trabajo={trabajo} onCancelar={cancelar} />;
     } else if (verResultado && trabajo && trabajo.estado !== 'inactivo') {
         contenido = (
@@ -900,6 +1510,8 @@ export default function Index({ auth, agente }) {
                 base={base}
                 codigo={codigo}
                 version={version}
+                logueado={Boolean(auth?.user)}
+                onLanzado={leerTrabajo}
                 onAbrirCarpeta={abrirCarpeta}
                 onAbrirClip={abrirClip}
                 onNuevo={() => setVerResultado(false)}
@@ -918,31 +1530,46 @@ export default function Index({ auth, agente }) {
         );
     }
 
+    const usuario = auth?.user;
     return (
-        <AdminLayout
-            user={auth.user}
-            header={
-                <div className="flex items-center justify-between">
-                    <h2 className="font-semibold text-xl text-gray-800 leading-tight">Recortar vídeos</h2>
-                    {conexion === 'conectado' && (
-                        <span className="inline-flex items-center gap-2 text-sm text-green-700">
-                            <span className="h-2 w-2 rounded-full bg-green-500" /> Conectado a este PC
-                            {version && <span className="text-gray-400">v{version}</span>}
-                        </span>
-                    )}
-                </div>
-            }
-        >
-            <Head title="Recortar vídeos" />
-            <div className="py-12">
-                <div className="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
-                    <Aviso>
-                        Deja solo los rallies de un partido grabado con cámara fija. Todo el proceso se hace en este
-                        ordenador; el vídeo no se sube a la web.
-                    </Aviso>
-                    {contenido}
-                </div>
-            </div>
-        </AdminLayout>
+        <PageShell title="Recortar vídeos - Las Canteras Beach Volley">
+            <PageHero
+                compact
+                eyebrow="Herramienta gratuita"
+                title="Recortar vídeos"
+                subtitle="Deja solo los rallies de un partido grabado con cámara fija. Todo el proceso se hace en tu ordenador: el vídeo no se sube a la web."
+                aside={
+                    <div className="flex flex-col items-start lg:items-end gap-3 text-sm text-white/80">
+                        {conexion === 'conectado' && (
+                            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 font-semibold text-white">
+                                <span className="h-2 w-2 rounded-full bg-green-400" /> Conectado a este PC
+                                {version && <span className="text-white/60">v{version}</span>}
+                            </span>
+                        )}
+                        {usuario ? (
+                            <span className="flex flex-wrap gap-x-3 gap-y-1">
+                                <span>Hola, {usuario.name}</span>
+                                {usuario.role === 'admin' && (
+                                    <Link href={route('dashboard')} className="underline hover:text-white">
+                                        Panel
+                                    </Link>
+                                )}
+                                <Link href={route('profile.edit')} className="underline hover:text-white">
+                                    Perfil
+                                </Link>
+                                <Link href={route('logout')} method="post" as="button" className="underline hover:text-white">
+                                    Salir
+                                </Link>
+                            </span>
+                        ) : (
+                            <Link href={route('login')} className="underline hover:text-white">
+                                Iniciar sesión
+                            </Link>
+                        )}
+                    </div>
+                }
+            />
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">{contenido}</main>
+        </PageShell>
     );
 }

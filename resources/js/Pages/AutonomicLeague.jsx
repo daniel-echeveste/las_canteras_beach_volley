@@ -401,7 +401,7 @@ export default function AutonomicLeague({ season, leagues, syncedAt }) {
                             ]}
                         />
                         {syncedAt && (
-                            <span className="hidden md:flex items-center gap-1.5 text-xs text-gray-500" title="Los datos se actualizan automáticamente cada lunes">
+                            <span className="hidden md:flex items-center gap-1.5 text-xs text-gray-500" title="Los datos se actualizan automáticamente cada día">
                                 <Icon name="refresh" className="w-3.5 h-3.5" />
                                 Actualizado el {fmtSynced(syncedAt)}
                             </span>
@@ -697,7 +697,7 @@ function EmptyState() {
             </div>
             <h2 className="text-xl font-extrabold">Datos no disponibles todavía</h2>
             <p className="text-gray-500 mt-2">
-                Aún no hemos podido cargar el calendario de esta temporada. Los datos se actualizan automáticamente cada lunes.
+                Aún no hemos podido cargar el calendario de esta temporada. Los datos se actualizan automáticamente cada día.
             </p>
         </div>
     );

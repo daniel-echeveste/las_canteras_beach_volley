@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\LeagueSnapshot;
 use App\Services\LeveradeLeagueService;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Inertia;
@@ -26,9 +25,9 @@ class AutonomicLeagueController extends Controller
         $snapshots = LeagueSnapshot::where('season', $season)->get()->keyBy('category');
 
         // Respaldo por si el servidor no tiene cron: si no hay datos o son
-        // anteriores al último lunes a las 02:00 (hora canaria), se sincroniza
-        // en esta visita. Como mucho una vez por semana y con bloqueo para no
-        // lanzar varias peticiones a la vez.
+        // anteriores a la última sincronización diaria programada (01:00 hora
+        // canaria), se sincroniza en esta visita. Como mucho una vez al día y
+        // con bloqueo para no lanzar varias peticiones a la vez.
         // Cache::add solo devuelve true si no se ha intentado en la última hora,
         // así si Leverade falla no se reintenta en cada visita.
         if ($this->isStale($snapshots) && Cache::add('league-sync-attempt', true, now()->addHour())) {
@@ -64,15 +63,17 @@ class AutonomicLeagueController extends Controller
             return true;
         }
 
-        $tz = config('league.timezone');
-        $lastMonday = now($tz)->startOfWeek(Carbon::MONDAY)->setTime(2, 0);
+        // Última hora de sincronización ya pasada: hoy a la 01:00, o ayer si
+        // todavía no es la 01:00.
+        [$h, $m] = array_map('intval', explode(':', config('league.sync_time', '01:00')));
+        $lastRun = now(config('league.timezone'))->setTime($h, $m);
 
-        if ($lastMonday->isFuture()) {
-            $lastMonday->subWeek();
+        if ($lastRun->isFuture()) {
+            $lastRun->subDay();
         }
 
         $oldest = $snapshots->min(fn ($s) => $s->synced_at?->timestamp ?? 0);
 
-        return $oldest < $lastMonday->timestamp;
+        return $oldest < $lastRun->timestamp;
     }
 }

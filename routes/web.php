@@ -38,6 +38,10 @@ Route::get('/', function () {
 Route::get('/liga-autonomica', [AutonomicLeagueController::class, 'index'])->name('autonomic.league');
 
 Route::get('/blog', [\App\Http\Controllers\BlogController::class, 'index'])->name('blog');
+
+// Recortar vídeos: pública (pestaña del menú). Todo el proceso lo hace el agente
+// local en el PC de quien la usa; solo enviar correcciones exige iniciar sesión.
+Route::get('/herramientas/recortar-videos', [VideoCutterController::class, 'index'])->name('video-cutter.index');
 Route::get('/blog/{slug}', [\App\Http\Controllers\BlogController::class, 'show'])->name('blog.show');
 
 Route::post('/tournament-registration/{postId}', [TournamentRegistrationController::class, 'store'])->name('tournament.register');
@@ -100,7 +104,6 @@ Route::middleware('auth')->group(function () {
     // Herramientas para cualquier usuario registrado con el correo confirmado
     // (admin, club o jugador)
     Route::middleware(['verified', 'role:admin,club,jugador'])->group(function () {
-        Route::get('/herramientas/recortar-videos', [VideoCutterController::class, 'index'])->name('video-cutter.index');
         // Correcciones de un recorte (señales + marcas, nunca el vídeo) para mejorar el detector
         Route::post('/herramientas/recortar-videos/correcciones', [\App\Http\Controllers\CorreccionRecorteController::class, 'storeWeb'])
             ->middleware('throttle:20,60')
