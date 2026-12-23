@@ -1393,7 +1393,12 @@ function Highlights({ base, codigo, version, trabajo, onLanzado }) {
     );
 }
 
-export default function Index({ auth, agente }) {
+/**
+ * La herramienta en sí, sin la cabecera ni el marco de la página: se usa en
+ * esta página y dentro de la experiencia 3D (/webgl/exp6, lugar "Herramienta").
+ * onEstado recibe { conexion, version } cada vez que cambian.
+ */
+export function HerramientaRecorte({ auth, agente, onEstado }) {
     const base = agente.url;
     const enMovil = esMovil();
     // conexion: comprobando | sin-agente | sin-emparejar | conectado
@@ -1530,6 +1535,15 @@ export default function Index({ auth, agente }) {
         );
     }
 
+    useEffect(() => {
+        onEstado?.({ conexion, version });
+    }, [conexion, version]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    return <div className="space-y-6">{contenido}</div>;
+}
+
+export default function Index({ auth, agente }) {
+    const [{ conexion, version }, setEstado] = useState({ conexion: 'comprobando', version: '' });
     const usuario = auth?.user;
     return (
         <PageShell title="Recortar vídeos - Las Canteras Beach Volley">
@@ -1569,7 +1583,9 @@ export default function Index({ auth, agente }) {
                     </div>
                 }
             />
-            <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">{contenido}</main>
+            <main className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+                <HerramientaRecorte auth={auth} agente={agente} onEstado={setEstado} />
+            </main>
         </PageShell>
     );
 }

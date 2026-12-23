@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { PageShell, PageHero, Spinner, EmptyState, Icon } from "@/Components/ui";
 
-const API =
+export const API =
     "https://api.open-meteo.com/v1/forecast?latitude=28.128&longitude=-15.433" +
     "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,uv_index" +
     "&hourly=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,uv_index,is_day,precipitation_probability" +
     "&daily=weather_code,sunrise,sunset,uv_index_max,precipitation_sum,wind_speed_10m_max,temperature_2m_max,temperature_2m_min" +
     "&timezone=Atlantic%2FCanary";
 
-const weatherIcon = (code, isDay = 1) => {
+export const weatherIcon = (code, isDay = 1) => {
     if (code === 0) return isDay ? "☀️" : "🌙";
     if (code <= 2) return isDay ? "🌤️" : "☁️";
     if (code === 3) return "☁️";
@@ -19,14 +19,14 @@ const weatherIcon = (code, isDay = 1) => {
     return "⛈️";
 };
 
-const DESCRIPTIONS = {
+export const DESCRIPTIONS = {
     0: "Despejado", 1: "Mayormente despejado", 2: "Parcialmente nublado", 3: "Nublado",
     45: "Niebla", 48: "Niebla", 51: "Llovizna ligera", 53: "Llovizna", 55: "Llovizna intensa",
     61: "Lluvia ligera", 63: "Lluvia", 65: "Lluvia fuerte", 80: "Chubascos", 81: "Chubascos", 82: "Chubascos fuertes", 95: "Tormenta",
 };
 
 const DIRS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
-const windDir = (deg) => DIRS[Math.round(deg / 45) % 8];
+export const windDir = (deg) => DIRS[Math.round(deg / 45) % 8];
 
 const hhmm = (iso) => iso.slice(11, 16);
 const dayLabel = (iso, opts) => {
@@ -42,7 +42,7 @@ const uvLevel = (uv) => {
 };
 
 // ¿Buen momento para jugar? Viento, lluvia y luz
-const verdict = ({ wind, rain, isDay, code }) => {
+export const verdict = ({ wind, rain, isDay, code }) => {
     if (!isDay) return { label: "Es de noche", text: "Vuelve mañana con luz.", tone: "slate" };
     if (rain || (code >= 61 && code <= 99)) return { label: "Mejor otro día", text: "Se espera lluvia.", tone: "rose" };
     if (wind >= 30) return { label: "Mucho viento", text: "Rachas difíciles para jugar.", tone: "rose" };
@@ -73,7 +73,7 @@ function Metric({ icon, label, value, unit, sub, subCls = "text-gray-500", child
     );
 }
 
-function WindArrow({ deg, className = "w-5 h-5" }) {
+export function WindArrow({ deg, className = "w-5 h-5" }) {
     // La API indica de dónde viene el viento; la flecha apunta hacia dónde va.
     return (
         <svg className={className} viewBox="0 0 24 24" style={{ transform: `rotate(${deg + 180}deg)` }} aria-hidden="true">

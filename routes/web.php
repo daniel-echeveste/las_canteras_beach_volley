@@ -75,8 +75,19 @@ Route::get('/webcams', function () {
 
 
 Route::get('/webgl/exp6', function () {
-    return Inertia::render('WebGL/Exp6_BeachVolley/Exp6');
+    return Inertia::render('WebGL/Exp6_BeachVolley/Exp6', [
+        // Para abrir la herramienta de recorte dentro de la experiencia
+        'agente' => [
+            'url' => config('services.recortar_videos.agente_url'),
+            'descargaUrl' => config('services.recortar_videos.descarga_url'),
+        ],
+    ]);
 })->name('webgl.exp6');
+// Datos para los paneles de la experiencia 3D (se piden al abrir cada lugar)
+Route::get('/webgl/exp6/liga.json', [AutonomicLeagueController::class, 'data'])->name('webgl.exp6.liga');
+Route::get('/webgl/exp6/ranking.json', [RankingController::class, 'data'])->name('webgl.exp6.ranking');
+Route::get('/webgl/exp6/blog.json', [\App\Http\Controllers\BlogController::class, 'data'])->name('webgl.exp6.blog');
+Route::get('/webgl/exp6/blog/{slug}.json', [\App\Http\Controllers\BlogController::class, 'postData'])->name('webgl.exp6.post');
 
 
 Route::get('/tienda', function () {

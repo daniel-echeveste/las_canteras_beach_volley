@@ -21,7 +21,7 @@ export const NAV_LINKS = [
     { name: "Previsión", href: "/forecast" },
     { name: "Recortar vídeos", href: "/herramientas/recortar-videos" },
     { name: "Webcams", href: "/webcams", devOnly: true },
-    { name: "3D", href: "/webgl", devOnly: true },
+    { name: "3D", href: "/webgl" },
 ];
 
 export default function Navbar() {

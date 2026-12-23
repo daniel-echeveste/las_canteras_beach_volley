@@ -4,8 +4,8 @@ import { PageShell, PageHero, Icon } from "@/Components/ui";
 
 const EXPERIENCES = [
     {
-        title: "Torneo en la playa",
-        description: "8 canchas de vóley playa con partidos simultáneos, jugadores animados y un entorno realista con mar y arena.",
+        title: "Las Canteras en 3D",
+        description: "La Barra, el paseo y cuatro pistas con partidos en directo. Elige la hora del día (con el sol real de Las Palmas) y mira el juego desde la cámara de TV o siguiendo el balón.",
         href: "/webgl/exp6",
     },
 ];

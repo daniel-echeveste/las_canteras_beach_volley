@@ -10,6 +10,17 @@ class RankingController extends Controller
 {
     public function index()
     {
+        return Inertia::render('Ranking', $this->rankingData());
+    }
+
+    /** Los mismos datos en JSON, para los paneles de la experiencia 3D. */
+    public function data()
+    {
+        return response()->json($this->rankingData());
+    }
+
+    private function rankingData(): array
+    {
         $fechaHasta = date('Y-m-d');
         $urlMasculino = 'https://intranet.rfevb.com/webservices/rfevbcom/vplaya/vp-ranking-masculino.php?fechaHasta=' . $fechaHasta . '&buscar=';
         $urlFemenino = 'https://intranet.rfevb.com/webservices/rfevbcom/vplaya/vp-ranking-femenino.php?fechaHasta=' . $fechaHasta . '&buscar=';
@@ -28,10 +39,10 @@ class RankingController extends Controller
              ];
         }
 
-        return Inertia::render('Ranking', [
+        return [
             'rankingMasculino' => $rankingMasculino,
             'rankingFemenino' => $rankingFemenino,
-        ]);
+        ];
     }
 
     /**

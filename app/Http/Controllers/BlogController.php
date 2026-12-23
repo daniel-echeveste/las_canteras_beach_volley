@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Post;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 
 class BlogController extends Controller
@@ -31,6 +32,32 @@ class BlogController extends Controller
                 'ad_client_id' => $adSettings['ad_client_id'] ?? '',
             ],
         ]);
+    }
+
+    /** Lista de posts para la experiencia 3D (sin el contenido completo). */
+    public function data()
+    {
+        $posts = Post::where('is_published', true)->latest()->get()->map(fn (Post $p) => [
+            'id' => $p->id,
+            'slug' => $p->slug,
+            'title' => $p->title,
+            'post_type' => $p->post_type,
+            'image_path' => $p->image_path,
+            'created_at' => $p->created_at?->toIso8601String(),
+            'event_date' => $p->event_date?->toIso8601String(),
+            'tournament_date' => $p->tournament_date?->toIso8601String(),
+            'excerpt' => Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($p->content ?? '')))), 160),
+        ]);
+
+        return response()->json(['posts' => $posts]);
+    }
+
+    /** Un post completo para leerlo dentro de la experiencia 3D. */
+    public function postData($slug)
+    {
+        $post = Post::where('slug', $slug)->where('is_published', true)->firstOrFail();
+
+        return response()->json(['post' => $post]);
     }
 
     public function show($slug)

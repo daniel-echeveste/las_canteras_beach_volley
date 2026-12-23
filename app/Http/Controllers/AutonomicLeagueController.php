@@ -12,6 +12,17 @@ class AutonomicLeagueController extends Controller
 {
     public function index(LeveradeLeagueService $service)
     {
+        return Inertia::render('AutonomicLeague', $this->leagueData($service));
+    }
+
+    /** Los mismos datos en JSON, para los paneles de la experiencia 3D. */
+    public function data(LeveradeLeagueService $service)
+    {
+        return response()->json($this->leagueData($service));
+    }
+
+    private function leagueData(LeveradeLeagueService $service): array
+    {
         $season = config('league.season');
 
         // Si falta la tabla (no se ejecutó database/league_snapshots.sql) se
@@ -19,7 +30,7 @@ class AutonomicLeagueController extends Controller
         if (! Schema::hasTable('league_snapshots')) {
             report(new \RuntimeException('Falta la tabla league_snapshots: ejecuta database/league_snapshots.sql'));
 
-            return Inertia::render('AutonomicLeague', ['season' => $season, 'leagues' => [], 'syncedAt' => null]);
+            return ['season' => $season, 'leagues' => [], 'syncedAt' => null];
         }
 
         $snapshots = LeagueSnapshot::where('season', $season)->get()->keyBy('category');
@@ -50,11 +61,11 @@ class AutonomicLeagueController extends Controller
             }
         }
 
-        return Inertia::render('AutonomicLeague', [
+        return [
             'season' => $season,
             'leagues' => $leagues,
             'syncedAt' => $syncedAt?->toIso8601String(),
-        ]);
+        ];
     }
 
     private function isStale($snapshots): bool
