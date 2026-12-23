@@ -1,4 +1,6 @@
-import React, { useMemo, useEffect } from "react";
+import React, { useMemo, useEffect, useSyncExternalStore } from "react";
+import NameTag from "./NameTag";
+import { avatarStore, avatarCrowd } from "./avatar";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
@@ -218,7 +220,7 @@ function Kiosks() {
 // ---------------------------------------------------------------------------
 // Gente
 // ---------------------------------------------------------------------------
-function buildPeople(terraces) {
+function buildPeople(terraces, fans = []) {
     const r = seeded(404);
     const pick = (a) => a[Math.floor(r() * a.length)];
     const base = (over = {}) => ({
@@ -315,6 +317,22 @@ function buildPeople(terraces) {
     }
     // Terrazas
     for (const s of terraces.sitters) P.push(base({ type: "sitChair", x: s.x, z: s.z, y: PASEO_Y, yaw: s.yaw }));
+    // Personajes de los usuarios mirando los partidos, en primera fila
+    fans.forEach((f, k) => {
+        const c = COURTS[k % COURTS.length];
+        const row = Math.floor(k / COURTS.length);
+        const outer = c.z < 28 ? -1 : 1;
+        const side = row % 2 ? 1 : -1;
+        const x = c.x + side * (2.2 + Math.floor(row / 2) * 1.7) + (r() - 0.5) * 0.4;
+        const z = c.z + outer * (5.2 + (row % 4 >= 2 ? 1.1 : 0));
+        const sit = r() < 0.6;
+        P.push({
+            ...base({ type: sit ? "sitSand" : "stand", x, z, y: sandHeight(x, z), yaw: Math.atan2((c.x - x) * 0.3, c.z - z) }),
+            ...avatarCrowd(f.look),
+            scale: 1,
+            fan: f,
+        });
+    });
     return P;
 }
 
@@ -442,7 +460,8 @@ function poseFor(p, t) {
 }
 
 function People({ terraces }) {
-    const people = useMemo(() => buildPeople(terraces), [terraces]);
+    const cast = useSyncExternalStore(avatarStore.subscribe, avatarStore.get).cast;
+    const people = useMemo(() => buildPeople(terraces, cast?.spectators ?? []), [terraces, cast]);
     const n = people.length;
     const meshes = useMemo(() => {
         const mat = (rough) => new THREE.MeshStandardMaterial({ roughness: rough });
@@ -508,7 +527,7 @@ function People({ terraces }) {
             const M = meshes;
             // tronco: piel (bañador de hombre o bikini), bañador entero o camiseta
             set(M.torso, i, sw ? (p.female && p.onePiece ? p.swim : p.skin) : p.shirt);
-            set(M.top, i, p.swim ?? p.shirt);
+            set(M.top, i, p.swimTop ?? p.swim ?? p.shirt);
             set(M.hips, i, sw ? p.swim : p.pants);
             set(M.head, i, p.skin);
             set(M.hair, i, p.hair);
@@ -543,7 +562,16 @@ function People({ terraces }) {
         Object.values(meshes).forEach((m) => (m.instanceMatrix.needsUpdate = true));
     });
 
-    return Object.values(meshes).map((m, i) => <primitive key={i} object={m} />);
+    return (
+        <>
+            {Object.values(meshes).map((m, i) => (
+                <primitive key={i} object={m} />
+            ))}
+            {people.map((p, i) =>
+                p.fan ? <NameTag key={`n${i}`} name={p.fan.name} position={[p.x, p.y + (p.type === "sitSand" ? 1.35 : 2.05), p.z]} /> : null
+            )}
+        </>
+    );
 }
 
 // ---------------------------------------------------------------------------

@@ -58,6 +58,7 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(RouteServiceProvider::HOME);
+        // Paso opcional: crear su personaje para la playa 3D (se puede saltar)
+        return redirect()->route('avatar.edit', ['bienvenida' => 1]);
     }
 }

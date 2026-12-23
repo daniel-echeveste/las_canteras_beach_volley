@@ -599,12 +599,12 @@ export function WeatherCard({ onPickHour, onNow }) {
     // ---- Colapsada: del tamaño de los paneles de abajo ----
     if (!open) {
         return (
-            <button onClick={() => setOpen(true)} aria-expanded="false" className={`${glass} p-2 sm:p-3 text-left hover:bg-[#0A2E37]/70 transition-colors`}>
+            <button onClick={() => setOpen(true)} aria-expanded="false" className={`${glass} p-1 sm:p-3 text-left hover:bg-[#0A2E37]/70 transition-colors`}>
                 <div className="hidden sm:flex items-center justify-between gap-3 px-1 pb-2">
                     <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#FFD369]">El tiempo</span>
                     {st.sel.kind !== "now" && <span className="text-[10px] font-bold text-white/60">{e.label}</span>}
                 </div>
-                <div className="flex items-center gap-2.5 rounded-full bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+                <div className="flex items-center gap-2 sm:gap-2.5 whitespace-nowrap rounded-full sm:bg-white/10 px-2.5 sm:px-3 py-1 sm:py-1.5 sm:ring-1 sm:ring-white/15">
                     <span className="text-lg leading-none" aria-hidden="true">{weatherIcon(e.code, e.isDay)}</span>
                     <span className="text-sm font-black tabular-nums">{Math.round(e.temp)}°</span>
                     <span className="flex items-center gap-1 text-xs font-bold text-white/75 tabular-nums">

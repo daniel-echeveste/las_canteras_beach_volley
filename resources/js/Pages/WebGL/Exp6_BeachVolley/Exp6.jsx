@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Head, Link } from "@inertiajs/react";
 import * as THREE from "three";
@@ -11,25 +11,29 @@ import { CameraDirector, Effects } from "../Canteras/Director";
 import { env, setTimePreset, defaultPreset, TIME_PRESETS } from "../Canteras/env";
 import Rain from "../Canteras/Rain";
 import { loadWeather, weatherStore, selectWeather } from "../Canteras/weather";
+import { loadAvatars } from "../Canteras/avatar";
 import Podium from "../Canteras/Podium";
 import { Cafe, CameraTower } from "../Canteras/Spots";
 import { placeById, loadLeague, loadRanking, loadBlog } from "../Canteras/places";
 import { PlacesNav, LeaguePanel, RankingPanel, BlogPanel, ToolPanel, WeatherCard } from "../Canteras/Panels";
 
-const CAMERAS = [
-    { id: "orbit", label: "Libre" },
-    { id: "tv", label: "TV" },
-    { id: "ball", label: "Balón" },
-];
-
 function Segmented({ options, value, onChange }) {
+    const box = useRef(null);
+    // en pantallas estrechas la barra se desplaza: mantener visible la opción elegida
+    useEffect(() => {
+        const el = box.current?.querySelector('[aria-pressed="true"]');
+        if (el && box.current.scrollWidth > box.current.clientWidth) {
+            box.current.scrollTo({ left: el.offsetLeft - (box.current.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+        }
+    }, [value]);
     return (
-        <div className="flex max-w-full overflow-x-auto rounded-full bg-white/10 p-1 ring-1 ring-white/15 [scrollbar-width:none]">
+        <div ref={box} className="flex max-w-full overflow-x-auto rounded-full bg-white/10 p-1 ring-1 ring-white/15 [scrollbar-width:none]">
             {options.map((o) => (
                 <button
                     key={o.id}
+                    aria-pressed={value === o.id}
                     onClick={() => onChange(o.id)}
-                    className={`shrink-0 px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold transition-colors ${
+                    className={`shrink-0 whitespace-nowrap px-2.5 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold transition-colors ${
                         value === o.id ? "bg-white text-[#0A2E37] shadow" : "text-white/80 hover:text-white hover:bg-white/10"
                     }`}
                 >
@@ -84,7 +88,7 @@ export default function Exp6({ agente }) {
     const [cam, setCam] = useState(() => (params.place ? "place" : params.cam ?? "intro"));
     const [place, setPlace] = useState(() => params.place ?? null);
     const wide = useWide();
-    const [court, setCourt] = useState(() => params.court ?? 1);
+    const [court] = useState(() => params.court ?? 1);
     const [labels, setLabels] = useState(false);
     const [slow, setSlow] = useState(false);
     const [ready, setReady] = useState(false);
@@ -119,14 +123,11 @@ export default function Exp6({ agente }) {
         setPlace(null);
         setCam("orbit");
     };
-    const chooseCam = (id) => {
-        setPlace(null);
-        setCam(id);
-    };
 
     useEffect(() => {
         if (params.place) LOADERS[params.place]?.();
         loadWeather();
+        loadAvatars();
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Cargar el ranking en segundo plano para que el podio muestre los nombres reales
@@ -196,11 +197,12 @@ export default function Exp6({ agente }) {
                 <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-5">
                     <Link
                         href="/webgl"
-                        className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#0A2E37]/55 backdrop-blur-md ring-1 ring-white/15 pl-2 pr-4 py-1.5 text-white hover:bg-[#0A2E37]/75 transition-colors"
+                        aria-label="Volver"
+                        className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2 rounded-full bg-[#0A2E37]/55 backdrop-blur-md ring-1 ring-white/15 pl-2 pr-2 sm:pr-4 py-1.5 text-white hover:bg-[#0A2E37]/75 transition-colors"
                     >
                         <Icon name="arrowLeft" className="w-4 h-4" />
                         <img src="/logo-nobg.png" alt="" className="h-7 w-7 object-contain" />
-                        <span className="leading-none">
+                        <span className="hidden sm:block whitespace-nowrap leading-none">
                             <span className="block text-sm font-black">Las Canteras</span>
                             <span className="block text-[9px] font-bold uppercase tracking-[0.2em] text-[#1CA9C9]">Beach Volley 3D</span>
                         </span>
@@ -219,7 +221,7 @@ export default function Exp6({ agente }) {
 
                 {/* Lugares en móvil y tablet: fila desplazable bajo la cabecera */}
                 <div
-                    className={`lg:hidden absolute inset-x-3 sm:inset-x-5 top-[4.1rem] sm:top-[5.25rem] flex justify-center transition-all duration-700 ${
+                    className={`lg:hidden absolute inset-x-3 sm:inset-x-5 top-[3.9rem] sm:top-[5.25rem] flex justify-center transition-all duration-700 ${
                         intro ? "opacity-0 pointer-events-none" : "opacity-100"
                     }`}
                 >
@@ -250,9 +252,33 @@ export default function Exp6({ agente }) {
                     </button>
                 </div>
 
+                {/* Controles en móvil: una sola barra (hora) + cámara lenta */}
+                <div
+                    className={`sm:hidden absolute inset-x-0 bottom-0 px-3 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-all duration-700 ${
+                        intro || panelOpen ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-100"
+                    }`}
+                >
+                    <div className="flex items-center gap-2">
+                        <div className="min-w-0 flex-1 rounded-full bg-[#0A2E37]/55 backdrop-blur-md ring-1 ring-white/15 shadow-2xl">
+                            <Segmented options={TIME_PRESETS} value={typeof time === "string" ? time : null} onChange={pickTime} />
+                        </div>
+                        <button
+                            onClick={() => setSlow((v) => !v)}
+                            aria-pressed={slow}
+                            aria-label="Cámara lenta"
+                            title="Cámara lenta"
+                            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full backdrop-blur-md ring-1 shadow-2xl text-xs font-black transition-colors ${
+                                slow ? "bg-[#FFD369] text-[#0A2E37] ring-[#FFD369]" : "bg-[#0A2E37]/55 text-white ring-white/15"
+                            }`}
+                        >
+                            ½×
+                        </button>
+                    </div>
+                </div>
+
                 {/* Controles */}
                 <div
-                    className={`absolute inset-x-0 bottom-0 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-2 sm:gap-3 p-3 sm:p-5 transition-all duration-700 ${
+                    className={`hidden sm:flex absolute inset-x-0 bottom-0 flex-row items-end justify-between gap-3 p-5 transition-all duration-700 ${
                         intro || (panelOpen && !wide) ? "opacity-0 translate-y-4 pointer-events-none" : "opacity-100"
                     }`}
                 >
@@ -263,14 +289,6 @@ export default function Exp6({ agente }) {
                     <div
                         className={`flex flex-wrap sm:flex-nowrap gap-2 sm:gap-3 transition-opacity duration-500 ${panelOpen ? "opacity-0 pointer-events-none" : "opacity-100"}`}
                     >
-                        <Panel title="Cámara">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <Segmented options={CAMERAS} value={cam} onChange={chooseCam} />
-                                {(cam === "tv" || cam === "ball") && (
-                                    <Segmented options={COURTS.map((_, i) => ({ id: i, label: `P${i + 1}` }))} value={court} onChange={setCourt} />
-                                )}
-                            </div>
-                        </Panel>
                         <Panel title="Ver">
                             <div className="flex gap-2">
                                 <button

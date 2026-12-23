@@ -87,6 +87,7 @@ Route::get('/webgl/exp6', function () {
 Route::get('/webgl/exp6/liga.json', [AutonomicLeagueController::class, 'data'])->name('webgl.exp6.liga');
 Route::get('/webgl/exp6/ranking.json', [RankingController::class, 'data'])->name('webgl.exp6.ranking');
 Route::get('/webgl/exp6/blog.json', [\App\Http\Controllers\BlogController::class, 'data'])->name('webgl.exp6.blog');
+Route::get('/webgl/exp6/personajes.json', [\App\Http\Controllers\AvatarController::class, 'index'])->name('webgl.exp6.personajes');
 Route::get('/webgl/exp6/blog/{slug}.json', [\App\Http\Controllers\BlogController::class, 'postData'])->name('webgl.exp6.post');
 
 
@@ -111,6 +112,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Creador de personaje para la playa 3D (opcional)
+    Route::get('/personaje', [\App\Http\Controllers\AvatarController::class, 'edit'])->name('avatar.edit');
+    Route::patch('/personaje', [\App\Http\Controllers\AvatarController::class, 'update'])->name('avatar.update');
 
     // Herramientas para cualquier usuario registrado con el correo confirmado
     // (admin, club o jugador)

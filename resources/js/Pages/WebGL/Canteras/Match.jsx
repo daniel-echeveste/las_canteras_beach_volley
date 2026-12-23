@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useEffect } from "react";
+import React, { useMemo, useRef, useEffect, useSyncExternalStore } from "react";
+import { avatarStore, avatarLook } from "./avatar";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { env, SAND_Y, courtRuntime, scoreStore } from "./env";
@@ -166,10 +167,14 @@ export function Court({ index }) {
     const ball = useRef();
     const particles = useSandParticles();
 
+    const cast = useSyncExternalStore(avatarStore.subscribe, avatarStore.get).cast;
+    const users = useMemo(() => [0, 1, 2, 3].map((i) => cast?.players[`${index}-${i}`] ?? null), [cast, index]);
     const looks = useMemo(() => {
         const r = seeded(100 + index * 13);
         return [0, 1, 2, 3].map((i) => {
             const team = def.teams[i >> 1];
+            // personaje de un usuario: su aspecto con los colores del equipo
+            if (users[i]) return avatarLook(users[i].look, team);
             return {
                 skin: SKINS[Math.floor(r() * SKINS.length)],
                 hair: HAIRS[Math.floor(r() * HAIRS.length)],
@@ -179,7 +184,7 @@ export function Court({ index }) {
                 shorts: team.shorts,
             };
         });
-    }, [def, index]);
+    }, [def, index, users]);
 
     const rigs = useMemo(() => [{}, {}, {}, {}], []);
 
@@ -392,7 +397,7 @@ export function Court({ index }) {
                 <meshStandardMaterial map={ballTexture()} roughness={0.45} />
             </mesh>
             {looks.map((look, i) => (
-                <Player key={i} look={look} rig={rigs[i]} />
+                <Player key={i} look={look} rig={rigs[i]} name={users[i]} />
             ))}
             <points geometry={particles.geo} material={particles.material} frustumCulled={false} />
         </group>

@@ -52,6 +52,8 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
+        'personaje' => 'array',
+        'personaje_publico' => 'boolean',
     ];
 
     public function isAdmin(): bool
