@@ -18,6 +18,12 @@ class Kernel extends ConsoleKernel
             ->dailyAt(config('league.sync_time'))
             ->timezone(config('league.timezone'))
             ->withoutOverlapping();
+
+        // Puntos del ranking RFEVB de los jugadores federados que han enlazado su ficha
+        $schedule->command('rfevb:puntos')
+            ->dailyAt('06:30')
+            ->timezone(config('league.timezone'))
+            ->withoutOverlapping();
     }
 
     /**

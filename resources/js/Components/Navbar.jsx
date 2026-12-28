@@ -56,6 +56,8 @@ function UserMenu({ user, onNavigate }) {
     }
 
     const initial = (user.name || "?").trim().charAt(0).toUpperCase();
+    // Puntos del ranking RFEVB si es federado y ha enlazado su ficha
+    const puntos = user.federado && user.rfevb_puntos != null ? new Intl.NumberFormat("es-ES").format(user.rfevb_puntos) : null;
     const isAdmin = user.role === "admin";
     const close = () => {
         setOpen(false);
@@ -79,6 +81,11 @@ function UserMenu({ user, onNavigate }) {
             >
                 <span className="grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#1CA9C9] to-[#0D5C6E] text-sm font-black text-white">{initial}</span>
                 <span className="hidden sm:block max-w-[8rem] truncate text-sm font-bold text-gray-800">{user.name.split(" ")[0]}</span>
+                {puntos !== null && (
+                    <span className="hidden 2xl:inline-flex items-center rounded-full bg-[#FFD369] px-2 py-0.5 text-[11px] font-black text-[#0D5C6E] whitespace-nowrap" title="Puntos en el ranking RFEVB">
+                        {puntos} pts
+                    </span>
+                )}
                 <svg className={`hidden sm:block w-3.5 h-3.5 text-gray-400 transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
                 </svg>
@@ -86,8 +93,18 @@ function UserMenu({ user, onNavigate }) {
             {open && (
                 <div role="menu" className="absolute right-0 top-full mt-2 w-60 rounded-2xl bg-white p-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.3)] ring-1 ring-black/5 animate-[menu-in_.15s_ease-out]">
                     <div className="px-3 pb-2 pt-1.5 border-b border-black/5 mb-1">
-                        <div className="truncate text-sm font-black text-gray-900">{user.name}</div>
+                        <div className="flex items-center gap-2">
+                            <span className="truncate text-sm font-black text-gray-900">{user.name}</span>
+                            {puntos !== null && (
+                                <span className="shrink-0 rounded-full bg-[#FFD369] px-2 py-0.5 text-[11px] font-black text-[#0D5C6E] whitespace-nowrap">{puntos} pts</span>
+                            )}
+                        </div>
                         <div className="truncate text-xs text-gray-500">{user.email}</div>
+                        {user.federado && (
+                            <div className="mt-1 text-[11px] font-bold uppercase tracking-wide text-[#1CA9C9]">
+                                Federado{user.rfevb_puesto ? ` · n.º ${user.rfevb_puesto} del ranking` : ""}
+                            </div>
+                        )}
                     </div>
                     {isAdmin && (
                         <Link href={route("dashboard")} onClick={close} className={item} role="menuitem">
@@ -168,7 +185,7 @@ export default function Navbar() {
                             <li key={link.href}>
                                 <Link
                                     href={link.href}
-                                    className={`relative px-3.5 py-2 rounded-full text-sm font-semibold transition-colors ${
+                                    className={`relative whitespace-nowrap px-3.5 py-2 rounded-full text-sm font-semibold transition-colors ${
                                         active ? "text-[#0D5C6E] bg-[#1CA9C9]/10" : "text-gray-600 hover:text-gray-900 hover:bg-black/[0.04]"
                                     }`}
                                 >

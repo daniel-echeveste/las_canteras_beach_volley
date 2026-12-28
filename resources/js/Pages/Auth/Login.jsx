@@ -1,11 +1,6 @@
 import { useEffect } from 'react';
-import Checkbox from '@/Components/Checkbox';
-import GuestLayout from '@/Layouts/GuestLayout';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Head, Link, useForm } from '@inertiajs/react';
+import GuestLayout, { AuthButton, AuthError, AuthInput, AuthLabel, AuthNotice, authLink, traducirEstado } from '@/Layouts/GuestLayout';
+import { Link, useForm } from '@inertiajs/react';
 
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -27,71 +22,71 @@ export default function Login({ status, canResetPassword }) {
     };
 
     return (
-        <GuestLayout>
-            <Head title="Log in" />
+        <GuestLayout
+            title="Entrar - Las Canteras Beach Volley"
+            heading="Hola de nuevo"
+            subtitle="Entra en tu cuenta para seguir jugando en Las Canteras."
+        >
+            {status && <AuthNotice className="mb-5">{traducirEstado(status)}</AuthNotice>}
 
-            {status && <div className="mb-4 font-medium text-sm text-green-600">{status}</div>}
-
-            <form onSubmit={submit}>
+            <form onSubmit={submit} className="space-y-5">
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
+                    <AuthLabel htmlFor="email">Correo electrónico</AuthLabel>
+                    <AuthInput
                         id="email"
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full"
                         autoComplete="username"
+                        placeholder="tu@correo.com"
                         isFocused={true}
+                        invalid={!!errors.email}
                         onChange={(e) => setData('email', e.target.value)}
                     />
-
-                    <InputError message={errors.email} className="mt-2" />
+                    <AuthError message={errors.email} />
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
+                <div>
+                    <div className="flex items-baseline justify-between gap-3">
+                        <AuthLabel htmlFor="password">Contraseña</AuthLabel>
+                        {canResetPassword && (
+                            <Link href={route('password.request')} className={`text-xs ${authLink}`}>
+                                ¿La has olvidado?
+                            </Link>
+                        )}
+                    </div>
+                    <AuthInput
                         id="password"
                         type="password"
                         name="password"
                         value={data.password}
-                        className="mt-1 block w-full"
                         autoComplete="current-password"
+                        invalid={!!errors.password}
                         onChange={(e) => setData('password', e.target.value)}
                     />
-
-                    <InputError message={errors.password} className="mt-2" />
+                    <AuthError message={errors.password} />
                 </div>
 
-                <div className="block mt-4">
-                    <label className="flex items-center">
-                        <Checkbox
-                            name="remember"
-                            checked={data.remember}
-                            onChange={(e) => setData('remember', e.target.checked)}
-                        />
-                        <span className="ms-2 text-sm text-gray-600">Remember me</span>
-                    </label>
-                </div>
+                <label className="flex items-center gap-2.5 cursor-pointer select-none">
+                    <input
+                        type="checkbox"
+                        name="remember"
+                        checked={data.remember}
+                        onChange={(e) => setData('remember', e.target.checked)}
+                        className="w-4 h-4 rounded border-gray-300 text-[#1CA9C9] focus:ring-[#1CA9C9]"
+                    />
+                    <span className="text-sm text-gray-600">Mantener la sesión iniciada</span>
+                </label>
 
-                <div className="flex items-center justify-end mt-4">
-                    {canResetPassword && (
-                        <Link
-                            href={route('password.request')}
-                            className="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                        >
-                            Forgot your password?
-                        </Link>
-                    )}
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Log in
-                    </PrimaryButton>
-                </div>
+                <AuthButton disabled={processing}>{processing ? 'Entrando…' : 'Entrar'}</AuthButton>
             </form>
+
+            <p className="mt-6 pt-6 border-t border-gray-100 text-center text-sm text-gray-600">
+                ¿Aún no tienes cuenta?{' '}
+                <Link href={route('register')} className={authLink}>
+                    Crea una gratis
+                </Link>
+            </p>
         </GuestLayout>
     );
 }

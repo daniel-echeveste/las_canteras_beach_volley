@@ -1,8 +1,5 @@
-import GuestLayout from '@/Layouts/GuestLayout';
-import InputError from '@/Components/InputError';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Head, useForm } from '@inertiajs/react';
+import GuestLayout, { AuthButton, AuthError, AuthInput, AuthLabel, AuthNotice, authLink, traducirEstado } from '@/Layouts/GuestLayout';
+import { Link, useForm } from '@inertiajs/react';
 
 export default function ForgotPassword({ status }) {
     const { data, setData, post, processing, errors } = useForm({
@@ -16,35 +13,44 @@ export default function ForgotPassword({ status }) {
     };
 
     return (
-        <GuestLayout>
-            <Head title="Forgot Password" />
+        <GuestLayout
+            title="Recuperar contraseña - Las Canteras Beach Volley"
+            heading="¿Olvidaste tu contraseña?"
+            subtitle="Sin problema: te mandamos un enlace para elegir una nueva."
+        >
+            {status && <AuthNotice className="mb-5">{traducirEstado(status)}</AuthNotice>}
 
-            <div className="mb-4 text-sm text-gray-600">
-                Forgot your password? No problem. Just let us know your email address and we will email you a password
-                reset link that will allow you to choose a new one.
-            </div>
-
-            {status && <div className="mb-4 font-medium text-sm text-green-600">{status}</div>}
-
-            <form onSubmit={submit}>
-                <TextInput
-                    id="email"
-                    type="email"
-                    name="email"
-                    value={data.email}
-                    className="mt-1 block w-full"
-                    isFocused={true}
-                    onChange={(e) => setData('email', e.target.value)}
-                />
-
-                <InputError message={errors.email} className="mt-2" />
-
-                <div className="flex items-center justify-end mt-4">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Email Password Reset Link
-                    </PrimaryButton>
+            <form onSubmit={submit} className="space-y-5">
+                <div>
+                    <AuthLabel htmlFor="email">Correo electrónico</AuthLabel>
+                    <AuthInput
+                        id="email"
+                        type="email"
+                        name="email"
+                        value={data.email}
+                        autoComplete="username"
+                        placeholder="tu@correo.com"
+                        isFocused={true}
+                        invalid={!!errors.email}
+                        onChange={(e) => setData('email', e.target.value)}
+                        required
+                    />
+                    {errors.email ? (
+                        <AuthError message={errors.email} />
+                    ) : (
+                        <p className="text-xs text-gray-500 mt-1.5">El mismo con el que creaste la cuenta.</p>
+                    )}
                 </div>
+
+                <AuthButton disabled={processing}>{processing ? 'Enviando…' : 'Enviarme el enlace'}</AuthButton>
             </form>
+
+            <p className="mt-6 pt-6 border-t border-gray-100 text-center text-sm text-gray-600">
+                ¿Ya te acuerdas?{' '}
+                <Link href={route('login')} className={authLink}>
+                    Volver a entrar
+                </Link>
+            </p>
         </GuestLayout>
     );
 }

@@ -1,9 +1,6 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
 import { Link, useForm, usePage } from '@inertiajs/react';
-import { Transition } from '@headlessui/react';
+import { AuthButton, AuthError, AuthInput, AuthLabel, AuthNotice, authLink } from '@/Components/form';
+import Guardado from './Guardado';
 
 export default function UpdateProfileInformation({ mustVerifyEmail, status, className = '' }) {
     const user = usePage().props.auth.user;
@@ -16,88 +13,58 @@ export default function UpdateProfileInformation({ mustVerifyEmail, status, clas
     const submit = (e) => {
         e.preventDefault();
 
-        patch(route('profile.update'));
+        patch(route('profile.update'), { preserveScroll: true });
     };
 
     return (
-        <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">Profile Information</h2>
-
-                <p className="mt-1 text-sm text-gray-600">
-                    Update your account's profile information and email address.
-                </p>
-            </header>
-
-            <form onSubmit={submit} className="mt-6 space-y-6">
+        <form onSubmit={submit} className={`space-y-5 ${className}`}>
+            <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                    <InputLabel htmlFor="name" value="Name" />
-
-                    <TextInput
+                    <AuthLabel htmlFor="name">{user.role === 'club' ? 'Nombre del club' : 'Nombre'}</AuthLabel>
+                    <AuthInput
                         id="name"
-                        className="mt-1 block w-full"
                         value={data.name}
+                        invalid={!!errors.name}
                         onChange={(e) => setData('name', e.target.value)}
                         required
-                        isFocused
-                        autoComplete="name"
+                        autoComplete={user.role === 'club' ? 'organization' : 'name'}
                     />
-
-                    <InputError className="mt-2" message={errors.name} />
+                    <AuthError message={errors.name} />
                 </div>
 
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
+                    <AuthLabel htmlFor="email">Correo electrónico</AuthLabel>
+                    <AuthInput
                         id="email"
                         type="email"
-                        className="mt-1 block w-full"
                         value={data.email}
+                        invalid={!!errors.email}
                         onChange={(e) => setData('email', e.target.value)}
                         required
                         autoComplete="username"
                     />
-
-                    <InputError className="mt-2" message={errors.email} />
+                    <AuthError message={errors.email} />
                 </div>
+            </div>
 
-                {mustVerifyEmail && user.email_verified_at === null && (
-                    <div>
-                        <p className="text-sm mt-2 text-gray-800">
-                            Your email address is unverified.
-                            <Link
-                                href={route('verification.send')}
-                                method="post"
-                                as="button"
-                                className="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                            >
-                                Click here to re-send the verification email.
-                            </Link>
-                        </p>
-
-                        {status === 'verification-link-sent' && (
-                            <div className="mt-2 font-medium text-sm text-green-600">
-                                A new verification link has been sent to your email address.
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save</PrimaryButton>
-
-                    <Transition
-                        show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
-                        leaveTo="opacity-0"
-                    >
-                        <p className="text-sm text-gray-600">Saved.</p>
-                    </Transition>
+            {mustVerifyEmail && user.email_verified_at === null && (
+                <div className="rounded-xl bg-[#FFD369]/25 px-4 py-3 text-sm text-gray-800">
+                    Aún no has confirmado tu correo.{' '}
+                    <Link href={route('verification.send')} method="post" as="button" className={authLink}>
+                        Reenviar el correo de confirmación
+                    </Link>
                 </div>
-            </form>
-        </section>
+            )}
+            {status === 'verification-link-sent' && (
+                <AuthNotice>Te hemos enviado un nuevo enlace de confirmación.</AuthNotice>
+            )}
+
+            <div className="flex items-center gap-4">
+                <AuthButton full={false} disabled={processing}>
+                    Guardar cambios
+                </AuthButton>
+                <Guardado show={recentlySuccessful} />
+            </div>
+        </form>
     );
 }

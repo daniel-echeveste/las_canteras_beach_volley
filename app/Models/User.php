@@ -54,6 +54,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'password' => 'hashed',
         'personaje' => 'array',
         'personaje_publico' => 'boolean',
+        'federado' => 'boolean',
+        'rfevb_id' => 'integer',
+        'rfevb_puntos' => 'integer',
+        'rfevb_puesto' => 'integer',
+        'rfevb_actualizado_at' => 'datetime',
     ];
 
     public function isAdmin(): bool

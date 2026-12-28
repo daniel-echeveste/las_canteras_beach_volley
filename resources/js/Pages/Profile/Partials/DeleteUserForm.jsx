@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react';
-import DangerButton from '@/Components/DangerButton';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import Modal from '@/Components/Modal';
-import SecondaryButton from '@/Components/SecondaryButton';
-import TextInput from '@/Components/TextInput';
 import { useForm } from '@inertiajs/react';
+import Modal from '@/Components/Modal';
+import { AuthError, AuthInput, AuthLabel } from '@/Components/form';
+
+const botonRojo =
+    'inline-flex items-center justify-center rounded-full bg-red-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-red-700 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 disabled:opacity-50';
 
 export default function DeleteUserForm({ className = '' }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
@@ -21,10 +20,6 @@ export default function DeleteUserForm({ className = '' }) {
     } = useForm({
         password: '',
     });
-
-    const confirmUserDeletion = () => {
-        setConfirmingUserDeletion(true);
-    };
 
     const deleteUser = (e) => {
         e.preventDefault();
@@ -44,56 +39,54 @@ export default function DeleteUserForm({ className = '' }) {
     };
 
     return (
-        <section className={`space-y-6 ${className}`}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">Delete Account</h2>
-
-                <p className="mt-1 text-sm text-gray-600">
-                    Once your account is deleted, all of its resources and data will be permanently deleted. Before
-                    deleting your account, please download any data or information that you wish to retain.
-                </p>
-            </header>
-
-            <DangerButton onClick={confirmUserDeletion}>Delete Account</DangerButton>
+        <div className={className}>
+            <p className="text-sm text-gray-600 mb-4">
+                Si la borras perderás tu ficha de federado, tu personaje 3D y todo lo que hayas guardado. No se puede
+                deshacer.
+            </p>
+            <button type="button" onClick={() => setConfirmingUserDeletion(true)} className={botonRojo}>
+                Borrar mi cuenta
+            </button>
 
             <Modal show={confirmingUserDeletion} onClose={closeModal}>
-                <form onSubmit={deleteUser} className="p-6">
-                    <h2 className="text-lg font-medium text-gray-900">
-                        Are you sure you want to delete your account?
-                    </h2>
-
-                    <p className="mt-1 text-sm text-gray-600">
-                        Once your account is deleted, all of its resources and data will be permanently deleted. Please
-                        enter your password to confirm you would like to permanently delete your account.
+                <form onSubmit={deleteUser} className="p-6 sm:p-8">
+                    <h2 className="text-xl font-extrabold text-gray-900">¿Seguro que quieres borrar tu cuenta?</h2>
+                    <p className="mt-2 text-sm text-gray-600">
+                        Se borrarán tu cuenta y todos sus datos para siempre. Escribe tu contraseña para confirmarlo.
                     </p>
 
                     <div className="mt-6">
-                        <InputLabel htmlFor="password" value="Password" className="sr-only" />
-
-                        <TextInput
+                        <AuthLabel htmlFor="password" className="sr-only">
+                            Contraseña
+                        </AuthLabel>
+                        <AuthInput
                             id="password"
                             type="password"
                             name="password"
                             ref={passwordInput}
                             value={data.password}
+                            invalid={!!errors.password}
                             onChange={(e) => setData('password', e.target.value)}
-                            className="mt-1 block w-3/4"
                             isFocused
-                            placeholder="Password"
+                            placeholder="Tu contraseña"
                         />
-
-                        <InputError message={errors.password} className="mt-2" />
+                        <AuthError message={errors.password} />
                     </div>
 
-                    <div className="mt-6 flex justify-end">
-                        <SecondaryButton onClick={closeModal}>Cancel</SecondaryButton>
-
-                        <DangerButton className="ms-3" disabled={processing}>
-                            Delete Account
-                        </DangerButton>
+                    <div className="mt-6 flex flex-wrap justify-end gap-3">
+                        <button
+                            type="button"
+                            onClick={closeModal}
+                            className="inline-flex items-center rounded-full bg-gray-100 px-5 py-2.5 text-sm font-bold text-gray-700 hover:bg-gray-200 transition-colors"
+                        >
+                            Cancelar
+                        </button>
+                        <button className={botonRojo} disabled={processing}>
+                            Borrar mi cuenta
+                        </button>
                     </div>
                 </form>
             </Modal>
-        </section>
+        </div>
     );
 }

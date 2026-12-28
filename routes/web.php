@@ -113,6 +113,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    // Jugador federado: buscar su ficha en el ranking RFEVB y guardarla
+    Route::get('/profile/federado/buscar', [\App\Http\Controllers\FederadoController::class, 'buscar'])
+        ->middleware('throttle:30,1')->name('federado.buscar');
+    Route::patch('/profile/federado', [\App\Http\Controllers\FederadoController::class, 'update'])->name('federado.update');
+
     // Creador de personaje para la playa 3D (opcional)
     Route::get('/personaje', [\App\Http\Controllers\AvatarController::class, 'edit'])->name('avatar.edit');
     Route::patch('/personaje', [\App\Http\Controllers\AvatarController::class, 'update'])->name('avatar.update');

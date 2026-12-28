@@ -1,15 +1,12 @@
 import { useEffect } from 'react';
-import GuestLayout from '@/Layouts/GuestLayout';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Head, Link, useForm } from '@inertiajs/react';
+import GuestLayout, { AuthButton, AuthError, AuthInput, AuthLabel, authLink } from '@/Layouts/GuestLayout';
+import { Icon } from '@/Components/ui';
+import { Link, useForm } from '@inertiajs/react';
 
 // Tipos de cuenta que se pueden elegir al registrarse
 const TIPOS = [
-    { valor: 'jugador', titulo: 'Jugador', texto: 'Juegas al vóley playa' },
-    { valor: 'club', titulo: 'Club', texto: 'Representas a un club o escuela' },
+    { valor: 'jugador', titulo: 'Jugador', texto: 'Juegas al vóley playa', icono: 'users' },
+    { valor: 'club', titulo: 'Club', texto: 'Representas a un club o escuela', icono: 'trophy' },
 ];
 
 export default function Register() {
@@ -34,120 +31,129 @@ export default function Register() {
     };
 
     return (
-        <GuestLayout>
-            <Head title="Crear cuenta" />
-
-            <form onSubmit={submit}>
+        <GuestLayout
+            title="Crear cuenta - Las Canteras Beach Volley"
+            heading="Únete a la playa"
+            subtitle="Crea tu cuenta de jugador o de club en un minuto."
+        >
+            <form onSubmit={submit} className="space-y-5">
                 <fieldset>
-                    <legend className="block font-medium text-sm text-gray-700">Tipo de cuenta</legend>
-                    <div className="mt-1 grid grid-cols-2 gap-3">
-                        {TIPOS.map((t) => (
-                            <label
-                                key={t.valor}
-                                className={`cursor-pointer rounded-md border p-3 text-sm transition-colors ${
-                                    data.role === t.valor
-                                        ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500'
-                                        : 'border-gray-300 hover:border-gray-400'
-                                }`}
-                            >
-                                <input
-                                    type="radio"
-                                    name="role"
-                                    value={t.valor}
-                                    checked={data.role === t.valor}
-                                    onChange={(e) => setData('role', e.target.value)}
-                                    className="sr-only"
-                                />
-                                <span className="block font-semibold text-gray-900">{t.titulo}</span>
-                                <span className="block text-gray-500 text-xs mt-0.5">{t.texto}</span>
-                            </label>
-                        ))}
+                    <legend className="block text-sm font-bold text-gray-800 mb-1.5">Tipo de cuenta</legend>
+                    <div className="grid grid-cols-2 gap-3">
+                        {TIPOS.map((t) => {
+                            const activo = data.role === t.valor;
+                            return (
+                                <label
+                                    key={t.valor}
+                                    className={`cursor-pointer rounded-2xl border-2 p-3.5 text-sm transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[#1CA9C9]/40 ${
+                                        activo
+                                            ? 'border-[#1CA9C9] bg-[#1CA9C9]/[0.07]'
+                                            : 'border-gray-200 hover:border-[#1CA9C9]/50 hover:bg-[#FFF8E8]/60'
+                                    }`}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="role"
+                                        value={t.valor}
+                                        checked={activo}
+                                        onChange={(e) => setData('role', e.target.value)}
+                                        className="sr-only"
+                                    />
+                                    <span
+                                        className={`mb-2 grid w-8 h-8 place-items-center rounded-lg transition-colors ${
+                                            activo ? 'bg-[#1CA9C9] text-white' : 'bg-[#1CA9C9]/10 text-[#1CA9C9]'
+                                        }`}
+                                    >
+                                        <Icon name={t.icono} />
+                                    </span>
+                                    <span className="block font-extrabold text-gray-900">{t.titulo}</span>
+                                    <span className="block text-gray-500 text-xs mt-0.5 leading-snug">{t.texto}</span>
+                                </label>
+                            );
+                        })}
                     </div>
-                    <InputError message={errors.role} className="mt-2" />
+                    <AuthError message={errors.role} />
                 </fieldset>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="name" value={data.role === 'club' ? 'Nombre del club' : 'Nombre'} />
-
-                    <TextInput
+                <div>
+                    <AuthLabel htmlFor="name">{data.role === 'club' ? 'Nombre del club' : 'Nombre'}</AuthLabel>
+                    <AuthInput
                         id="name"
                         name="name"
                         value={data.name}
-                        className="mt-1 block w-full"
                         autoComplete={data.role === 'club' ? 'organization' : 'name'}
                         isFocused={true}
+                        invalid={!!errors.name}
                         onChange={(e) => setData('name', e.target.value)}
                         required
                     />
-
-                    <InputError message={errors.name} className="mt-2" />
+                    <AuthError message={errors.name} />
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="email" value="Correo electrónico" />
-
-                    <TextInput
+                <div>
+                    <AuthLabel htmlFor="email">Correo electrónico</AuthLabel>
+                    <AuthInput
                         id="email"
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full"
                         autoComplete="username"
+                        placeholder="tu@correo.com"
+                        invalid={!!errors.email}
                         onChange={(e) => setData('email', e.target.value)}
                         required
                     />
-                    <p className="text-xs text-gray-500 mt-1">Te enviaremos un correo para confirmarlo.</p>
-
-                    <InputError message={errors.email} className="mt-2" />
+                    {errors.email ? (
+                        <AuthError message={errors.email} />
+                    ) : (
+                        <p className="text-xs text-gray-500 mt-1.5">Te enviaremos un correo para confirmarlo.</p>
+                    )}
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Contraseña" />
-
-                    <TextInput
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={data.password}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) => setData('password', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.password} className="mt-2" />
+                <div className="grid sm:grid-cols-2 gap-5 sm:gap-3">
+                    <div>
+                        <AuthLabel htmlFor="password">Contraseña</AuthLabel>
+                        <AuthInput
+                            id="password"
+                            type="password"
+                            name="password"
+                            value={data.password}
+                            autoComplete="new-password"
+                            invalid={!!errors.password}
+                            onChange={(e) => setData('password', e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div>
+                        <AuthLabel htmlFor="password_confirmation">Repítela</AuthLabel>
+                        <AuthInput
+                            id="password_confirmation"
+                            type="password"
+                            name="password_confirmation"
+                            value={data.password_confirmation}
+                            autoComplete="new-password"
+                            invalid={!!errors.password_confirmation}
+                            onChange={(e) => setData('password_confirmation', e.target.value)}
+                            required
+                        />
+                    </div>
+                    {(errors.password || errors.password_confirmation) && (
+                        <div className="sm:col-span-2 -mt-3 sm:mt-0">
+                            <AuthError message={errors.password} />
+                            <AuthError message={errors.password_confirmation} />
+                        </div>
+                    )}
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password_confirmation" value="Repite la contraseña" />
-
-                    <TextInput
-                        id="password_confirmation"
-                        type="password"
-                        name="password_confirmation"
-                        value={data.password_confirmation}
-                        className="mt-1 block w-full"
-                        autoComplete="new-password"
-                        onChange={(e) => setData('password_confirmation', e.target.value)}
-                        required
-                    />
-
-                    <InputError message={errors.password_confirmation} className="mt-2" />
-                </div>
-
-                <div className="flex items-center justify-end mt-4">
-                    <Link
-                        href={route('login')}
-                        className="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                        ¿Ya tienes cuenta?
-                    </Link>
-
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Crear cuenta
-                    </PrimaryButton>
-                </div>
+                <AuthButton disabled={processing}>{processing ? 'Creando cuenta…' : 'Crear cuenta'}</AuthButton>
             </form>
+
+            <p className="mt-6 pt-6 border-t border-gray-100 text-center text-sm text-gray-600">
+                ¿Ya tienes cuenta?{' '}
+                <Link href={route('login')} className={authLink}>
+                    Entra aquí
+                </Link>
+            </p>
         </GuestLayout>
     );
 }

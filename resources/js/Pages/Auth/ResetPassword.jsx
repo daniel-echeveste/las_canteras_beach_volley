@@ -1,10 +1,6 @@
 import { useEffect } from 'react';
-import GuestLayout from '@/Layouts/GuestLayout';
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Head, useForm } from '@inertiajs/react';
+import GuestLayout, { AuthButton, AuthError, AuthInput, AuthLabel } from '@/Layouts/GuestLayout';
+import { useForm } from '@inertiajs/react';
 
 export default function ResetPassword({ token, email }) {
     const { data, setData, post, processing, errors, reset } = useForm({
@@ -27,63 +23,59 @@ export default function ResetPassword({ token, email }) {
     };
 
     return (
-        <GuestLayout>
-            <Head title="Reset Password" />
-
-            <form onSubmit={submit}>
+        <GuestLayout
+            title="Nueva contraseña - Las Canteras Beach Volley"
+            heading="Elige una contraseña nueva"
+            subtitle="Escríbela dos veces y vuelve a la playa."
+        >
+            <form onSubmit={submit} className="space-y-5">
                 <div>
-                    <InputLabel htmlFor="email" value="Email" />
-
-                    <TextInput
+                    <AuthLabel htmlFor="email">Correo electrónico</AuthLabel>
+                    <AuthInput
                         id="email"
                         type="email"
                         name="email"
                         value={data.email}
-                        className="mt-1 block w-full"
                         autoComplete="username"
+                        invalid={!!errors.email}
                         onChange={(e) => setData('email', e.target.value)}
+                        required
                     />
-
-                    <InputError message={errors.email} className="mt-2" />
+                    <AuthError message={errors.email} />
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password" value="Password" />
-
-                    <TextInput
+                <div>
+                    <AuthLabel htmlFor="password">Contraseña nueva</AuthLabel>
+                    <AuthInput
                         id="password"
                         type="password"
                         name="password"
                         value={data.password}
-                        className="mt-1 block w-full"
                         autoComplete="new-password"
                         isFocused={true}
+                        invalid={!!errors.password}
                         onChange={(e) => setData('password', e.target.value)}
+                        required
                     />
-
-                    <InputError message={errors.password} className="mt-2" />
+                    <AuthError message={errors.password} />
                 </div>
 
-                <div className="mt-4">
-                    <InputLabel htmlFor="password_confirmation" value="Confirm Password" />
-
-                    <TextInput
+                <div>
+                    <AuthLabel htmlFor="password_confirmation">Repítela</AuthLabel>
+                    <AuthInput
+                        id="password_confirmation"
                         type="password"
                         name="password_confirmation"
                         value={data.password_confirmation}
-                        className="mt-1 block w-full"
                         autoComplete="new-password"
+                        invalid={!!errors.password_confirmation}
                         onChange={(e) => setData('password_confirmation', e.target.value)}
+                        required
                     />
-
-                    <InputError message={errors.password_confirmation} className="mt-2" />
+                    <AuthError message={errors.password_confirmation} />
                 </div>
 
-                <div className="flex items-center justify-end mt-4">
-                    <PrimaryButton className="ms-4" disabled={processing}>
-                        Reset Password
-                    </PrimaryButton>
-                </div>
+                <AuthButton disabled={processing}>{processing ? 'Guardando…' : 'Guardar contraseña'}</AuthButton>
             </form>
         </GuestLayout>
     );
