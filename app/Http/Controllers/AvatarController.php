@@ -37,9 +37,14 @@ class AvatarController extends Controller
             'avatar' => ['required', 'array'],
             'avatar.body' => ['required', Rule::in(['m', 'f'])],
             'avatar.skin' => ['required', $hex],
-            'avatar.hairStyle' => ['required', Rule::in(['corto', 'largo', 'coleta', 'mono', 'rapado'])],
+            'avatar.build' => ['sometimes', Rule::in(['delgado', 'normal', 'fuerte'])],
+            'avatar.height' => ['sometimes', Rule::in(['baja', 'media', 'alta'])],
+            'avatar.hairStyle' => ['required', Rule::in(['corto', 'rapado', 'tupe', 'cresta', 'rizos', 'afro', 'bob', 'largo', 'ondulado', 'coleta', 'coleta_alta', 'mono', 'trenzas'])],
+            'avatar.facialHair' => ['sometimes', Rule::in(['no', 'bigote', 'perilla', 'barba_corta', 'barba'])],
             'avatar.hairColor' => ['required', $hex],
-            'avatar.top' => ['required', Rule::in(['camiseta', 'tirantes', 'sin'])],
+            'avatar.top' => ['required', Rule::in(['camiseta', 'tirantes', 'crop', 'sin'])],
+            'avatar.bottom' => ['sometimes', Rule::in(['corto', 'largo', 'slip'])],
+            'avatar.capStyle' => ['sometimes', Rule::in(['gorra', 'visera', 'cinta'])],
             'avatar.topColor' => ['required', $hex],
             'avatar.bottomColor' => ['required', $hex],
             'avatar.cap' => ['nullable', $hex],
@@ -62,7 +67,7 @@ class AvatarController extends Controller
 
         $user = $request->user();
         // solo las claves validadas, nada más
-        $avatar = Arr::only($data['avatar'], ['body', 'skin', 'hairStyle', 'hairColor', 'top', 'topColor', 'bottomColor', 'cap', 'glasses', 'number', 'displayName']);
+        $avatar = Arr::only($data['avatar'], ['body', 'build', 'height', 'skin', 'hairStyle', 'hairColor', 'facialHair', 'top', 'topColor', 'bottom', 'bottomColor', 'capStyle', 'cap', 'glasses', 'number', 'displayName']);
         $avatar['displayName'] = trim(preg_replace('/\s+/u', ' ', (string) ($avatar['displayName'] ?? ''))) ?: null;
         $user->personaje = $avatar;
         $user->personaje_publico = $data['avatarPublic'];

@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import NameTag from "./NameTag";
+import { hairGeometry, facialGeometry, strandTexture, COVERS_EARS } from "./hair";
 
 /**
  * Jugador articulado (sin modelos externos) + biblioteca de poses.
@@ -131,23 +132,24 @@ function geos() {
         nose: new THREE.ConeGeometry(0.018, 0.045, 5).rotateX(Math.PI / 2),
         pelvis: new THREE.CapsuleGeometry(0.14, 0.06, 4, 12),
         head: new THREE.SphereGeometry(0.115, 18, 14),
-        hair: new THREE.SphereGeometry(0.122, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        eye: new THREE.SphereGeometry(0.0125, 8, 6).scale(1, 0.85, 0.5),
+        brow: new THREE.CapsuleGeometry(0.0055, 0.03, 2, 6).rotateZ(Math.PI / 2),
+        mouth: new THREE.CapsuleGeometry(0.0055, 0.026, 2, 6).rotateZ(Math.PI / 2).scale(1, 1, 0.6),
         neck: new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8),
         upperArm: shaped(0.26, [[0.05, 0], [0.054, 0.3], [0.046, 0.7], [0.04, 1]]),
         foreArm: shaped(0.24, [[0.04, 0], [0.043, 0.25], [0.033, 0.8], [0.03, 1]]),
         hand: new THREE.SphereGeometry(0.048, 8, 6),
         thigh: shaped(0.4, [[0.082, 0], [0.08, 0.3], [0.066, 0.75], [0.056, 1]]),
         shorts: new THREE.CylinderGeometry(0.088, 0.082, 0.2, 10),
+        bermuda: new THREE.CylinderGeometry(0.09, 0.086, 0.36, 10),
         shin: shaped(0.4, [[0.052, 0], [0.06, 0.25], [0.046, 0.6], [0.034, 0.95]]),
         foot: new THREE.CapsuleGeometry(0.04, 0.15, 3, 8).rotateX(Math.PI / 2).scale(1.05, 0.7, 1),
-        capTop: new THREE.SphereGeometry(0.125, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5),
+        capTop: new THREE.SphereGeometry(0.125, 20, 10, 0, Math.PI * 2, 0, Math.PI * 0.5).scale(0.95, 0.92, 1.0),
         brim: new THREE.CylinderGeometry(0.11, 0.11, 0.012, 16, 1, false, -Math.PI / 2, Math.PI),
+        band: new THREE.TorusGeometry(0.112, 0.014, 6, 28).rotateX(Math.PI / 2).scale(0.93, 1, 1),
         glasses: new THREE.BoxGeometry(0.17, 0.035, 0.03),
         sleeve: new THREE.CylinderGeometry(0.062, 0.058, 0.13, 10),
         bikini: new THREE.CylinderGeometry(0.168, 0.168, 0.09, 14),
-        hairLong: new THREE.CapsuleGeometry(0.085, 0.2, 3, 10).scale(1.2, 1, 0.55),
-        ponytail: new THREE.CapsuleGeometry(0.035, 0.18, 3, 8),
-        bun: new THREE.SphereGeometry(0.055, 10, 8),
     };
     return GEO;
 }
@@ -158,6 +160,31 @@ function mat(color, rough = 0.7) {
     if (!MATS.has(key)) MATS.set(key, new THREE.MeshStandardMaterial({ color, roughness: rough }));
     return MATS.get(key);
 }
+/** Barba de 3 días: el color del pelo medio transparente. */
+function stubbleMat(color) {
+    const key = "stubble" + color;
+    if (!MATS.has(key)) MATS.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.95, transparent: true, opacity: 0.55, depthWrite: false }));
+    return MATS.get(key);
+}
+/** Pelo: color con textura de mechones y visible por dentro (melenas). */
+function hairMat(color) {
+    const key = "hair" + color;
+    if (!MATS.has(key)) {
+        MATS.set(key, new THREE.MeshStandardMaterial({ color, roughness: 0.78, map: strandTexture(), side: THREE.DoubleSide }));
+    }
+    return MATS.get(key);
+}
+// Labios: la piel un poco más oscura y rojiza
+function lipMat(skin) {
+    const key = "lip" + skin;
+    if (!MATS.has(key)) {
+        const c = new THREE.Color(skin).lerp(new THREE.Color("#8a3b3b"), 0.45);
+        MATS.set(key, new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 }));
+    }
+    return MATS.get(key);
+}
+const BUILD = { delgado: 0.9, normal: 1, fuerte: 1.12 };
+const HEIGHT = { baja: 0.94, media: 1, alta: 1.06 };
 
 function M({ geometry, material, ...rest }) {
     return <mesh geometry={geometry} material={material} castShadow receiveShadow {...rest} />;
@@ -173,21 +200,24 @@ export default function Player({ look, rig, name }) {
     const top = look.topStyle ?? "tirantes";
     const female = !!look.female;
     // sin camiseta: tronco de piel (y bikini si es chica)
-    const jersey = top === "sin" ? skin : mat(look.jersey, 0.75);
+    const jersey = top === "sin" || top === "crop" ? skin : mat(look.jersey, 0.75);
     const shirtMat = mat(look.jersey, 0.75);
     const shorts = mat(look.shorts, 0.8);
-    const hair = mat(look.hair, 0.9);
+    const hair = hairMat(look.hair);
+    const bw = BUILD[look.build] ?? 1;
+    const bottom = look.bottomStyle ?? "corto";
+    const limb = [bw, 1, bw];
     const set = (k) => (o) => {
         if (o) rig[k] = o;
     };
 
     const arm = (sideX, key, elKey) => (
-        <group ref={set(key)} position={[sideX * 0.21, 0.5, 0]}>
-            <M geometry={g.deltoid} material={top === "camiseta" ? shirtMat : skin} position={[0, -0.02, 0]} scale={[1, 1.15, 1]} />
-            {top === "camiseta" && <M geometry={g.sleeve} material={shirtMat} position={[0, -0.08, 0]} />}
-            <M geometry={g.upperArm} material={skin} position={[0, -0.15, 0]} />
+        <group ref={set(key)} position={[sideX * (female ? 0.195 : 0.21) * (0.6 + 0.4 * bw), 0.5, 0]}>
+            <M geometry={g.deltoid} material={top === "camiseta" ? shirtMat : skin} position={[0, -0.02, 0]} scale={[bw, 1.15, bw]} />
+            {top === "camiseta" && <M geometry={g.sleeve} material={shirtMat} position={[0, -0.08, 0]} scale={limb} />}
+            <M geometry={g.upperArm} material={skin} position={[0, -0.15, 0]} scale={limb} />
             <group ref={set(elKey)} position={[0, -0.3, 0]}>
-                <M geometry={g.foreArm} material={skin} position={[0, -0.14, 0]} />
+                <M geometry={g.foreArm} material={skin} position={[0, -0.14, 0]} scale={limb} />
                 <M geometry={g.hand} material={skin} position={[0, -0.3, 0.01]} />
             </group>
         </group>
@@ -195,52 +225,67 @@ export default function Player({ look, rig, name }) {
 
     const leg = (sideX, key, knKey) => (
         <group ref={set(key)} position={[sideX * 0.095, 0, 0]}>
-            <M geometry={g.shorts} material={shorts} position={[0, -0.1, 0]} />
-            <M geometry={g.thigh} material={skin} position={[0, -0.23, 0]} />
+            {bottom === "corto" && <M geometry={g.shorts} material={shorts} position={[0, -0.1, 0]} scale={limb} />}
+            {bottom === "largo" && <M geometry={g.bermuda} material={shorts} position={[0, -0.18, 0]} scale={limb} />}
+            <M geometry={g.thigh} material={skin} position={[0, -0.23, 0]} scale={limb} />
             <group ref={set(knKey)} position={[0, -THIGH, 0]}>
-                <M geometry={g.shin} material={skin} position={[0, -0.22, 0]} />
+                <M geometry={g.shin} material={skin} position={[0, -0.22, 0]} scale={limb} />
                 <M geometry={g.foot} material={skin} position={[0, -0.445, 0.05]} />
             </group>
         </group>
     );
 
     const hs = look.hairStyle ?? "corto";
+    const capStyle = look.capStyle ?? "gorra";
     const headWear = useMemo(() => {
-        const extra =
-            hs === "largo" ? (
-                <M geometry={g.hairLong} material={hair} position={[0, -0.09, -0.06]} />
-            ) : hs === "coleta" ? (
-                <M geometry={g.ponytail} material={hair} position={[0, -0.04, -0.14]} rotation={[0.5, 0, 0]} />
-            ) : hs === "mono" ? (
-                <M geometry={g.bun} material={hair} position={[0, 0.08, -0.1]} />
-            ) : null;
-        if (look.cap) {
-            const capMat = mat(look.cap, 0.8);
-            return (
-                <>
-                    <M geometry={g.capTop} material={capMat} position={[0, 0.02, 0]} />
-                    <M geometry={g.brim} material={capMat} position={[0, 0.03, 0.06]} />
-                    {extra}
-                </>
-            );
-        }
-        if (hs === "rapado") return <M geometry={g.hair} material={hair} position={[0, 0.0, -0.005]} scale={[0.96, 0.9, 0.96]} />;
+        const capMat = look.cap ? mat(look.cap, 0.8) : null;
+        const capped = !!look.cap && capStyle === "gorra";
+        const facial = facialGeometry(look.facialHair);
         return (
             <>
-                <M geometry={g.hair} material={hair} position={[0, 0.012, -0.01]} />
-                {extra}
+                <M geometry={hairGeometry(hs, capped)} material={hair} />
+                {facial && <M geometry={facial} material={look.facialHair === "barba_corta" ? stubbleMat(look.hair) : hair} castShadow={false} />}
+                {capMat && capStyle === "gorra" && (
+                    <>
+                        <M geometry={g.capTop} material={capMat} position={[0, 0.03, -0.004]} scale={1.04} />
+                        <M geometry={g.brim} material={capMat} position={[0, 0.035, 0.065]} rotation={[0.08, 0, 0]} />
+                    </>
+                )}
+                {capMat && capStyle === "visera" && (
+                    <>
+                        <M geometry={g.band} material={capMat} position={[0, 0.045, -0.004]} rotation={[0.18, 0, 0]} scale={1.06} />
+                        <M geometry={g.brim} material={capMat} position={[0, 0.05, 0.065]} rotation={[0.12, 0, 0]} />
+                    </>
+                )}
+                {capMat && capStyle === "cinta" && (
+                    <M geometry={g.band} material={capMat} position={[0, 0.052, -0.006]} rotation={[0.28, 0, 0]} scale={[1.02, 0.7, 1.02]} />
+                )}
             </>
         );
-    }, [look.cap, g, hair, hs]);
+    }, [look.cap, capStyle, look.facialHair, g, hair, hs]);
+
+    // Cara: ojos, cejas (del color del pelo) y boca
+    const face = (
+        <>
+            {[1, -1].map((sx) => (
+                <React.Fragment key={sx}>
+                    <M geometry={g.eye} material={mat("#1b1410", 0.35)} position={[sx * 0.036, 0.014, 0.099]} />
+                    <M geometry={g.brow} material={hair} position={[sx * 0.038, 0.041, 0.1]} rotation={[0, 0, sx * (female ? 0.12 : 0.06)]} />
+                </React.Fragment>
+            ))}
+            <M geometry={g.mouth} material={lipMat(look.skin)} position={[0, -0.05, 0.101]} />
+        </>
+    );
 
     return (
         <group ref={set("root")}>
-            <group ref={set("body")}>
+            <group ref={set("body")} scale={HEIGHT[look.height] ?? 1}>
                 <group ref={set("hips")} position={[0, 0.98, 0]}>
-                    <M geometry={g.pelvis} material={shorts} scale={[female ? 1.14 : 1.05, 1, 0.75]} position={[0, 0.02, 0]} />
+                    <M geometry={g.pelvis} material={shorts} scale={[(female ? 1.14 : 1.05) * (0.7 + 0.3 * bw), bottom === "slip" ? 0.8 : 1, 0.75 * (0.7 + 0.3 * bw)]} position={[0, 0.02, 0]} />
                     <group ref={set("spine")}>
-                        <M geometry={g.torso} material={jersey} scale={[female ? 1.0 : 1.12, 1, 0.68]} position={[0, 0.3, 0]} />
-                        {top === "sin" && female && <M geometry={g.bikini} material={shirtMat} scale={[1.0, 1, 0.7]} position={[0, 0.4, 0]} />}
+                        <M geometry={g.torso} material={jersey} scale={[(female ? 0.97 : 1.12) * bw, 1, 0.68 * (0.75 + 0.25 * bw)]} position={[0, 0.3, 0]} />
+                        {top === "sin" && female && <M geometry={g.bikini} material={shirtMat} scale={[bw, 1, 0.72]} position={[0, 0.4, 0]} />}
+                        {top === "crop" && <M geometry={g.bikini} material={shirtMat} scale={[bw * (female ? 1 : 1.12), 1.75, 0.72]} position={[0, 0.39, 0]} />}
                         {arm(1, "shL", "elL")}
                         {arm(-1, "shR", "elR")}
                         <group ref={set("neck")} position={[0, 0.6, 0]}>
@@ -248,8 +293,13 @@ export default function Player({ look, rig, name }) {
                             <group position={[0, 0.15, 0.01]}>
                                 <M geometry={g.head} material={skin} scale={[0.92, 1.05, 1]} />
                                 <M geometry={g.nose} material={skin} position={[0, -0.01, 0.112]} />
-                                <M geometry={g.ear} material={skin} position={[0.105, 0, 0]} scale={[0.5, 1, 0.8]} />
-                                <M geometry={g.ear} material={skin} position={[-0.105, 0, 0]} scale={[0.5, 1, 0.8]} />
+                                {!COVERS_EARS.has(hs) && (
+                                    <>
+                                        <M geometry={g.ear} material={skin} position={[0.105, 0, 0]} scale={[0.5, 1, 0.8]} />
+                                        <M geometry={g.ear} material={skin} position={[-0.105, 0, 0]} scale={[0.5, 1, 0.8]} />
+                                    </>
+                                )}
+                                {face}
                                 {headWear}
                                 {look.glasses && <M geometry={g.glasses} material={mat("#111111", 0.2)} position={[0, 0.015, 0.1]} />}
                                 {name && <NameTag name={name.name} me={name.me} position={[0, 0.38, 0]} />}

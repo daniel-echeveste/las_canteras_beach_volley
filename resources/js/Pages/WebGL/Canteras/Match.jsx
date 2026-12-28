@@ -30,6 +30,8 @@ export function courtToWorld(def, lx, ly, lz, out) {
 const SKINS = ["#f1c27d", "#e0ac69", "#c68642", "#8d5524", "#ffdbac", "#d7a27a"];
 const HAIRS = ["#2b1d12", "#5a3a1e", "#c9a26b", "#111111", "#8a5a2b"];
 const CAPS = ["#ffffff", "#0A2E37", "#1CA9C9", "#FFD369", null, null, null];
+const MALE_HAIR = ["corto", "corto", "rapado", "tupe", "rizos", "cresta", "afro"];
+const FEMALE_HAIR = ["coleta", "coleta_alta", "mono", "trenzas", "bob", "coleta"];
 
 // ---------------------------------------------------------------------------
 // Pista: cintas, red, postes y varillas
@@ -175,13 +177,24 @@ export function Court({ index }) {
             const team = def.teams[i >> 1];
             // personaje de un usuario: su aspecto con los colores del equipo
             if (users[i]) return avatarLook(users[i].look, team);
+            const pickR = (arr) => arr[Math.floor(r() * arr.length)];
+            // pistas 2 y 4: partido femenino; 1 y 3: masculino
+            const female = index % 2 === 1;
             return {
-                skin: SKINS[Math.floor(r() * SKINS.length)],
-                hair: HAIRS[Math.floor(r() * HAIRS.length)],
-                cap: CAPS[Math.floor(r() * CAPS.length)],
+                female,
+                skin: pickR(SKINS),
+                hair: pickR(HAIRS),
+                hairStyle: female ? pickR(FEMALE_HAIR) : pickR(MALE_HAIR),
+                facialHair: female ? "no" : pickR(["no", "no", "no", "barba_corta", "perilla", "bigote"]),
+                build: pickR(["delgado", "normal", "normal", "fuerte"]),
+                height: pickR(["media", "media", "alta", "baja"]),
+                topStyle: female ? (r() < 0.75 ? "sin" : "crop") : r() < 0.8 ? "tirantes" : "camiseta",
+                bottomStyle: female ? "slip" : "corto",
+                cap: pickR(CAPS),
+                capStyle: pickR(["gorra", "gorra", "visera", "cinta"]),
                 glasses: r() < 0.4,
                 jersey: team.jersey,
-                shorts: team.shorts,
+                shorts: female ? team.jersey : team.shorts,
             };
         });
     }, [def, index, users]);

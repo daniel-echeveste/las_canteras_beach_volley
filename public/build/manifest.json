@@ -1,97 +1,90 @@
 {
-  "_AdminLayout-CvGQKDBb.js": {
-    "file": "assets/AdminLayout-CvGQKDBb.js",
+  "_AdminLayout-CzlrxotT.js": {
+    "file": "assets/AdminLayout-CzlrxotT.js",
     "name": "AdminLayout",
     "imports": [
       "resources/js/app.jsx",
-      "_transition-XXjxKtJk.js"
+      "_transition-DrbNI1PO.js"
     ]
   },
-  "_City-DJXvIX0Q.js": {
-    "file": "assets/City-DJXvIX0Q.js",
-    "name": "City",
-    "isDynamicEntry": true,
-    "imports": [
-      "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_env-5vU7I2tM.js",
-      "_textures-GURpvsCr.js",
-      "resources/js/Pages/WebGL/Canteras/Nature.jsx",
-      "resources/js/Pages/WebGL/Canteras/Island.jsx",
-      "_places-Dmj3D_tL.js",
-      "resources/js/Pages/WebGL/Canteras/Match.jsx",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_extends-CF3RwP-h.js"
-    ]
-  },
-  "_ComingSoon-siOsMmXQ.js": {
-    "file": "assets/ComingSoon-siOsMmXQ.js",
+  "_ComingSoon-uQGp5cMA.js": {
+    "file": "assets/ComingSoon-uQGp5cMA.js",
     "name": "ComingSoon",
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js"
+      "_ui-bu8XOdUQ.js"
     ]
   },
-  "_ContactShadows-Df43bgAI.js": {
-    "file": "assets/ContactShadows-Df43bgAI.js",
+  "_ContactShadows-B80LV8ru.js": {
+    "file": "assets/ContactShadows-B80LV8ru.js",
     "name": "ContactShadows",
     "imports": [
       "_extends-CF3RwP-h.js",
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
     ]
   },
-  "_Float-BEPeC4ZY.js": {
-    "file": "assets/Float-BEPeC4ZY.js",
+  "_Float-CMSNJ3Vq.js": {
+    "file": "assets/Float-CMSNJ3Vq.js",
     "name": "Float",
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
     ]
   },
-  "_GuestLayout-V6KaN4jW.js": {
-    "file": "assets/GuestLayout-V6KaN4jW.js",
+  "_GuestLayout-QN4mVBae.js": {
+    "file": "assets/GuestLayout-QN4mVBae.js",
     "name": "GuestLayout",
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_form-ClR2TX3S.js"
+      "_ui-bu8XOdUQ.js",
+      "_form-_ddLEal3.js"
     ]
   },
-  "_Navbar-4fO7sslE.js": {
-    "file": "assets/Navbar-4fO7sslE.js",
+  "_Navbar-GfyPiiaS.js": {
+    "file": "assets/Navbar-GfyPiiaS.js",
     "name": "Navbar",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_OrbitControls-ynfGZF3a.js": {
-    "file": "assets/OrbitControls-ynfGZF3a.js",
+  "_OrbitControls-2ANXubPP.js": {
+    "file": "assets/OrbitControls-2ANXubPP.js",
     "name": "OrbitControls",
     "imports": [
       "_extends-CF3RwP-h.js",
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
     ]
   },
-  "_Panels-CcpMl9_w.js": {
-    "file": "assets/Panels-CcpMl9_w.js",
+  "_Panels-DjcdJ4Ku.js": {
+    "file": "assets/Panels-DjcdJ4Ku.js",
     "name": "Panels",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
+      "_ui-bu8XOdUQ.js",
       "resources/js/Pages/VideoCutter/Index.jsx",
       "resources/js/Pages/Forecast.jsx",
-      "_env-5vU7I2tM.js",
-      "_places-Dmj3D_tL.js"
+      "_env-BgZE0ydt.js",
+      "_places-DzYu5WS8.js"
     ]
   },
-  "_PrimaryButton-BYNLC4Pq.js": {
-    "file": "assets/PrimaryButton-BYNLC4Pq.js",
+  "_Player-CH4yghuD.js": {
+    "file": "assets/Player-CH4yghuD.js",
+    "name": "Player",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_three.module-BrukyTEl.js",
+      "resources/js/Pages/WebGL/Canteras/NameTag.jsx"
+    ]
+  },
+  "_PrimaryButton-BcgxWhSG.js": {
+    "file": "assets/PrimaryButton-BcgxWhSG.js",
     "name": "PrimaryButton",
     "imports": [
       "resources/js/app.jsx"
@@ -101,8 +94,8 @@
     "file": "assets/RichTextEditor-DZrYvFpI.css",
     "src": "_RichTextEditor-!~{011}~.js"
   },
-  "_RichTextEditor-C-JV75Sx.js": {
-    "file": "assets/RichTextEditor-C-JV75Sx.js",
+  "_RichTextEditor-D2Az8TBb.js": {
+    "file": "assets/RichTextEditor-D2Az8TBb.js",
     "name": "RichTextEditor",
     "imports": [
       "resources/js/app.jsx"
@@ -111,41 +104,41 @@
       "assets/RichTextEditor-DZrYvFpI.css"
     ]
   },
-  "_Stars-4TjUyMfi.js": {
-    "file": "assets/Stars-4TjUyMfi.js",
+  "_Stars-C6ZipU4O.js": {
+    "file": "assets/Stars-C6ZipU4O.js",
     "name": "Stars",
     "imports": [
       "_extends-CF3RwP-h.js",
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_constants-DYPdPR4b.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_constants-KQp-Ev5a.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
     ]
   },
-  "_avatar-Bd-c1f-G.js": {
-    "file": "assets/avatar-Bd-c1f-G.js",
+  "_avatar-AaO_WYGj.js": {
+    "file": "assets/avatar-AaO_WYGj.js",
     "name": "avatar"
   },
-  "_constants-DYPdPR4b.js": {
-    "file": "assets/constants-DYPdPR4b.js",
+  "_constants-KQp-Ev5a.js": {
+    "file": "assets/constants-KQp-Ev5a.js",
     "name": "constants",
     "imports": [
-      "_three.module-Ca03thdR.js"
+      "_three.module-BrukyTEl.js"
     ]
   },
-  "_env-5vU7I2tM.js": {
-    "file": "assets/env-5vU7I2tM.js",
+  "_env-BgZE0ydt.js": {
+    "file": "assets/env-BgZE0ydt.js",
     "name": "env",
     "imports": [
-      "_three.module-Ca03thdR.js",
-      "_suncalc-r7vx9AFw.js"
+      "_three.module-BrukyTEl.js",
+      "_suncalc-CChvoC91.js"
     ]
   },
-  "_events-776716bd.esm-Dw6D4z3t.js": {
-    "file": "assets/events-776716bd.esm-Dw6D4z3t.js",
+  "_events-776716bd.esm-Dq3tTca2.js": {
+    "file": "assets/events-776716bd.esm-Dq3tTca2.js",
     "name": "events-776716bd.esm",
     "imports": [
-      "_three.module-Ca03thdR.js",
+      "_three.module-BrukyTEl.js",
       "resources/js/app.jsx"
     ]
   },
@@ -153,866 +146,876 @@
     "file": "assets/extends-CF3RwP-h.js",
     "name": "extends"
   },
-  "_form-ClR2TX3S.js": {
-    "file": "assets/form-ClR2TX3S.js",
+  "_form-_ddLEal3.js": {
+    "file": "assets/form-_ddLEal3.js",
     "name": "form",
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js"
+      "_ui-bu8XOdUQ.js"
     ]
   },
-  "_places-Dmj3D_tL.js": {
-    "file": "assets/places-Dmj3D_tL.js",
+  "_places-DzYu5WS8.js": {
+    "file": "assets/places-DzYu5WS8.js",
     "name": "places",
     "imports": [
-      "_three.module-Ca03thdR.js",
-      "_env-5vU7I2tM.js"
+      "_three.module-BrukyTEl.js",
+      "_env-BgZE0ydt.js"
     ]
   },
-  "_react-three-fiber.esm-BoPA_S4I.js": {
-    "file": "assets/react-three-fiber.esm-BoPA_S4I.js",
+  "_react-three-fiber.esm-3mJ8N2ns.js": {
+    "file": "assets/react-three-fiber.esm-3mJ8N2ns.js",
     "name": "react-three-fiber.esm",
     "imports": [
-      "_events-776716bd.esm-Dw6D4z3t.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js"
+      "_three.module-BrukyTEl.js"
     ]
   },
-  "_shapes-DlJ0DPv-.js": {
-    "file": "assets/shapes-DlJ0DPv-.js",
+  "_shapes-DG2YIF-V.js": {
+    "file": "assets/shapes-DG2YIF-V.js",
     "name": "shapes",
     "imports": [
       "_extends-CF3RwP-h.js",
       "resources/js/app.jsx"
     ]
   },
-  "_suncalc-r7vx9AFw.js": {
-    "file": "assets/suncalc-r7vx9AFw.js",
+  "_suncalc-CChvoC91.js": {
+    "file": "assets/suncalc-CChvoC91.js",
     "name": "suncalc",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_textures-GURpvsCr.js": {
-    "file": "assets/textures-GURpvsCr.js",
+  "_textures-BvwJP3dy.js": {
+    "file": "assets/textures-BvwJP3dy.js",
     "name": "textures",
     "imports": [
-      "_three.module-Ca03thdR.js"
+      "_three.module-BrukyTEl.js"
     ]
   },
-  "_three.module-Ca03thdR.js": {
-    "file": "assets/three.module-Ca03thdR.js",
+  "_three.module-BrukyTEl.js": {
+    "file": "assets/three.module-BrukyTEl.js",
     "name": "three.module"
   },
-  "_transition-XXjxKtJk.js": {
-    "file": "assets/transition-XXjxKtJk.js",
+  "_transition-DrbNI1PO.js": {
+    "file": "assets/transition-DrbNI1PO.js",
     "name": "transition",
     "imports": [
       "resources/js/app.jsx"
     ]
   },
-  "_ui-D-zSHdPj.js": {
-    "file": "assets/ui-D-zSHdPj.js",
+  "_ui-bu8XOdUQ.js": {
+    "file": "assets/ui-bu8XOdUQ.js",
     "name": "ui",
     "imports": [
       "resources/js/app.jsx",
-      "_Navbar-4fO7sslE.js"
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Admin/Ads/Index.jsx": {
-    "file": "assets/Index-BwaxAc-l.js",
+    "file": "assets/Index-BcAcE9Vq.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Ads/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_PrimaryButton-BYNLC4Pq.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_PrimaryButton-BcgxWhSG.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Admin/Correcciones/Index.jsx": {
-    "file": "assets/Index-ZD40nlp3.js",
+    "file": "assets/Index-Dq2vAZDW.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Correcciones/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Admin/Matches/Create.jsx": {
-    "file": "assets/Create-D4KfIyvu.js",
+    "file": "assets/Create-h_78Rsa2.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Matches/Create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_PrimaryButton-BYNLC4Pq.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_PrimaryButton-BcgxWhSG.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Admin/Matches/Edit.jsx": {
-    "file": "assets/Edit-DNArd-vD.js",
+    "file": "assets/Edit-CGqWd93X.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Matches/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_PrimaryButton-BYNLC4Pq.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_PrimaryButton-BcgxWhSG.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Admin/Matches/Index.jsx": {
-    "file": "assets/Index-8Tob5F3M.js",
+    "file": "assets/Index-BiKi2dMA.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Matches/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Admin/Posts/Create.jsx": {
-    "file": "assets/Create-C2r2p-Oj.js",
+    "file": "assets/Create-Cm7NbhEu.js",
     "name": "Create",
     "src": "resources/js/Pages/Admin/Posts/Create.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_RichTextEditor-C-JV75Sx.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_RichTextEditor-D2Az8TBb.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Admin/Posts/Edit.jsx": {
-    "file": "assets/Edit-cQVNBr5Z.js",
+    "file": "assets/Edit-Dt3xAyu4.js",
     "name": "Edit",
     "src": "resources/js/Pages/Admin/Posts/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_RichTextEditor-C-JV75Sx.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_RichTextEditor-D2Az8TBb.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Admin/Posts/Index.jsx": {
-    "file": "assets/Index-DERA6rPZ.js",
+    "file": "assets/Index-nZwSj20-.js",
     "name": "Index",
     "src": "resources/js/Pages/Admin/Posts/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Auth/ConfirmPassword.jsx": {
-    "file": "assets/ConfirmPassword-BhasW9ju.js",
+    "file": "assets/ConfirmPassword-CZdUy_ta.js",
     "name": "ConfirmPassword",
     "src": "resources/js/Pages/Auth/ConfirmPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-V6KaN4jW.js",
-      "_form-ClR2TX3S.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_GuestLayout-QN4mVBae.js",
+      "_form-_ddLEal3.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Auth/ForgotPassword.jsx": {
-    "file": "assets/ForgotPassword-DXS20jSZ.js",
+    "file": "assets/ForgotPassword-DlJDI9M0.js",
     "name": "ForgotPassword",
     "src": "resources/js/Pages/Auth/ForgotPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-V6KaN4jW.js",
-      "_form-ClR2TX3S.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_GuestLayout-QN4mVBae.js",
+      "_form-_ddLEal3.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Auth/Login.jsx": {
-    "file": "assets/Login-BEmxiJgQ.js",
+    "file": "assets/Login-CpBiu5ym.js",
     "name": "Login",
     "src": "resources/js/Pages/Auth/Login.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-V6KaN4jW.js",
-      "_form-ClR2TX3S.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_GuestLayout-QN4mVBae.js",
+      "_form-_ddLEal3.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Auth/Register.jsx": {
-    "file": "assets/Register-D7aFMW4C.js",
+    "file": "assets/Register-C0v9roUe.js",
     "name": "Register",
     "src": "resources/js/Pages/Auth/Register.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-V6KaN4jW.js",
-      "_ui-D-zSHdPj.js",
-      "_form-ClR2TX3S.js",
-      "_Navbar-4fO7sslE.js"
+      "_GuestLayout-QN4mVBae.js",
+      "_ui-bu8XOdUQ.js",
+      "_form-_ddLEal3.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Auth/ResetPassword.jsx": {
-    "file": "assets/ResetPassword-BaYgrYFa.js",
+    "file": "assets/ResetPassword-Cb_OnIYi.js",
     "name": "ResetPassword",
     "src": "resources/js/Pages/Auth/ResetPassword.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-V6KaN4jW.js",
-      "_form-ClR2TX3S.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_GuestLayout-QN4mVBae.js",
+      "_form-_ddLEal3.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Auth/VerifyEmail.jsx": {
-    "file": "assets/VerifyEmail-C28NTUuL.js",
+    "file": "assets/VerifyEmail-CWMWi-GE.js",
     "name": "VerifyEmail",
     "src": "resources/js/Pages/Auth/VerifyEmail.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_GuestLayout-V6KaN4jW.js",
-      "_form-ClR2TX3S.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_GuestLayout-QN4mVBae.js",
+      "_form-_ddLEal3.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/AutonomicLeague.jsx": {
-    "file": "assets/AutonomicLeague-BG1JeSuu.js",
+    "file": "assets/AutonomicLeague-BTC1P-aK.js",
     "name": "AutonomicLeague",
     "src": "resources/js/Pages/AutonomicLeague.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_Navbar-4fO7sslE.js",
-      "_ui-D-zSHdPj.js"
+      "_Navbar-GfyPiiaS.js",
+      "_ui-bu8XOdUQ.js"
     ]
   },
   "resources/js/Pages/Avatar/Edit.jsx": {
-    "file": "assets/Edit-DZNf2FVB.js",
+    "file": "assets/Edit-DMaO-mjw.js",
     "name": "Edit",
     "src": "resources/js/Pages/Avatar/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_react-three-fiber.esm-BoPA_S4I.js",
-      "_ui-D-zSHdPj.js",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx",
-      "_avatar-Bd-c1f-G.js",
-      "_ContactShadows-Df43bgAI.js",
-      "_OrbitControls-ynfGZF3a.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_three.module-Ca03thdR.js",
-      "_Navbar-4fO7sslE.js",
+      "_react-three-fiber.esm-3mJ8N2ns.js",
+      "_ui-bu8XOdUQ.js",
+      "_Player-CH4yghuD.js",
+      "_avatar-AaO_WYGj.js",
+      "_ContactShadows-B80LV8ru.js",
+      "_OrbitControls-2ANXubPP.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_three.module-BrukyTEl.js",
+      "_Navbar-GfyPiiaS.js",
       "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/Blog.jsx": {
-    "file": "assets/Blog-u_Zf5WPX.js",
+    "file": "assets/Blog-CpUhlivU.js",
     "name": "Blog",
     "src": "resources/js/Pages/Blog.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Calendar.jsx": {
-    "file": "assets/Calendar-D33-nQou.js",
+    "file": "assets/Calendar-Duh7obnY.js",
     "name": "Calendar",
     "src": "resources/js/Pages/Calendar.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Dashboard.jsx": {
-    "file": "assets/Dashboard-BCiZUnSz.js",
+    "file": "assets/Dashboard-UQcMfkHB.js",
     "name": "Dashboard",
     "src": "resources/js/Pages/Dashboard.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_AdminLayout-CvGQKDBb.js",
-      "_transition-XXjxKtJk.js"
+      "_AdminLayout-CzlrxotT.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Forecast.jsx": {
-    "file": "assets/Forecast-C4klcSSW.js",
+    "file": "assets/Forecast-dLxtUfw1.js",
     "name": "Forecast",
     "src": "resources/js/Pages/Forecast.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/LandingPage.jsx": {
-    "file": "assets/LandingPage-PTjVjUmG.js",
+    "file": "assets/LandingPage-N8_2dLou.js",
     "name": "LandingPage",
     "src": "resources/js/Pages/LandingPage.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Post.jsx": {
-    "file": "assets/Post-YxSbujad.js",
+    "file": "assets/Post-CgYLCrqv.js",
     "name": "Post",
     "src": "resources/js/Pages/Post.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
+      "_ui-bu8XOdUQ.js",
       "resources/js/Pages/Blog.jsx",
-      "_Navbar-4fO7sslE.js"
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Privacidad.jsx": {
-    "file": "assets/Privacidad-5HtTKJTX.js",
+    "file": "assets/Privacidad-BlevHUJy.js",
     "name": "Privacidad",
     "src": "resources/js/Pages/Privacidad.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Profile/Edit.jsx": {
-    "file": "assets/Edit-D5rJNeSw.js",
+    "file": "assets/Edit-Bl7WXcLU.js",
     "name": "Edit",
     "src": "resources/js/Pages/Profile/Edit.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
+      "_ui-bu8XOdUQ.js",
       "resources/js/Pages/Profile/Partials/DeleteUserForm.jsx",
       "resources/js/Pages/Profile/Partials/UpdatePasswordForm.jsx",
       "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx",
       "resources/js/Pages/Profile/Partials/FederadoForm.jsx",
-      "_Navbar-4fO7sslE.js",
-      "_transition-XXjxKtJk.js",
-      "_form-ClR2TX3S.js",
+      "_Navbar-GfyPiiaS.js",
+      "_transition-DrbNI1PO.js",
+      "_form-_ddLEal3.js",
       "resources/js/Pages/Profile/Partials/Guardado.jsx"
     ]
   },
   "resources/js/Pages/Profile/Partials/DeleteUserForm.jsx": {
-    "file": "assets/DeleteUserForm-DMqjHyW7.js",
+    "file": "assets/DeleteUserForm-D7mSUIx7.js",
     "name": "DeleteUserForm",
     "src": "resources/js/Pages/Profile/Partials/DeleteUserForm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_transition-XXjxKtJk.js",
-      "_form-ClR2TX3S.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_transition-DrbNI1PO.js",
+      "_form-_ddLEal3.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/FederadoForm.jsx": {
-    "file": "assets/FederadoForm-B_gOMqGq.js",
+    "file": "assets/FederadoForm-B2K0WT5u.js",
     "name": "FederadoForm",
     "src": "resources/js/Pages/Profile/Partials/FederadoForm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_form-ClR2TX3S.js",
+      "_form-_ddLEal3.js",
       "resources/js/Pages/Profile/Partials/Guardado.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js",
-      "_transition-XXjxKtJk.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/Guardado.jsx": {
-    "file": "assets/Guardado-eMfE0rxy.js",
+    "file": "assets/Guardado-BC5HceZ_.js",
     "name": "Guardado",
     "src": "resources/js/Pages/Profile/Partials/Guardado.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_transition-XXjxKtJk.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_transition-DrbNI1PO.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/UpdatePasswordForm.jsx": {
-    "file": "assets/UpdatePasswordForm-0aEkrstW.js",
+    "file": "assets/UpdatePasswordForm-DlASde62.js",
     "name": "UpdatePasswordForm",
     "src": "resources/js/Pages/Profile/Partials/UpdatePasswordForm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_form-ClR2TX3S.js",
+      "_form-_ddLEal3.js",
       "resources/js/Pages/Profile/Partials/Guardado.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js",
-      "_transition-XXjxKtJk.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx": {
-    "file": "assets/UpdateProfileInformationForm-CzcyRnpn.js",
+    "file": "assets/UpdateProfileInformationForm-D-2TmC90.js",
     "name": "UpdateProfileInformationForm",
     "src": "resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_form-ClR2TX3S.js",
+      "_form-_ddLEal3.js",
       "resources/js/Pages/Profile/Partials/Guardado.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js",
-      "_transition-XXjxKtJk.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js",
+      "_transition-DrbNI1PO.js"
     ]
   },
   "resources/js/Pages/Ranking.jsx": {
-    "file": "assets/Ranking-BZn5Yg9l.js",
+    "file": "assets/Ranking-BrBB5uIP.js",
     "name": "Ranking",
     "src": "resources/js/Pages/Ranking.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/Shop.jsx": {
-    "file": "assets/Shop-CDAIVvmS.js",
+    "file": "assets/Shop-CjzjuVsY.js",
     "name": "Shop",
     "src": "resources/js/Pages/Shop.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/VideoCutter/Index.jsx": {
-    "file": "assets/Index-CcaAeFRj.js",
+    "file": "assets/Index-CS2ULZG-.js",
     "name": "Index",
     "src": "resources/js/Pages/VideoCutter/Index.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_PrimaryButton-BYNLC4Pq.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_PrimaryButton-BcgxWhSG.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/VolleyballClubs.jsx": {
-    "file": "assets/VolleyballClubs-CrJrbeJM.js",
+    "file": "assets/VolleyballClubs-D1OCzzp9.js",
     "name": "VolleyballClubs",
     "src": "resources/js/Pages/VolleyballClubs.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ComingSoon-siOsMmXQ.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ComingSoon-uQGp5cMA.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/WebCams.jsx": {
-    "file": "assets/WebCams-BGjdHTmq.js",
+    "file": "assets/WebCams-CZi-Ys1a.js",
     "name": "WebCams",
     "src": "resources/js/Pages/WebCams.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ComingSoon-siOsMmXQ.js",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ComingSoon-uQGp5cMA.js",
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/WebGL/BeachComponents/Avenue.jsx": {
-    "file": "assets/Avenue-CNhcFXIr.js",
+    "file": "assets/Avenue-AM553wnn.js",
     "name": "Avenue",
     "src": "resources/js/Pages/WebGL/BeachComponents/Avenue.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_shapes-DlJ0DPv-.js",
+      "_shapes-DG2YIF-V.js",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/BeachComponents/CaribbeanShoreline.jsx": {
-    "file": "assets/CaribbeanShoreline-DVtv-jGb.js",
+    "file": "assets/CaribbeanShoreline-BPkE2hbr.js",
     "name": "CaribbeanShoreline",
     "src": "resources/js/Pages/WebGL/BeachComponents/CaribbeanShoreline.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_shapes-DlJ0DPv-.js",
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_shapes-DG2YIF-V.js",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/BeachComponents/Courts.jsx": {
-    "file": "assets/Courts-DyNJugSU.js",
+    "file": "assets/Courts-BqF3la45.js",
     "name": "Courts",
     "src": "resources/js/Pages/WebGL/BeachComponents/Courts.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_shapes-DlJ0DPv-.js",
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_shapes-DG2YIF-V.js",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/BeachComponents/Sand.jsx": {
-    "file": "assets/Sand-CqqZq0L8.js",
+    "file": "assets/Sand-Bmvjswof.js",
     "name": "Sand",
     "src": "resources/js/Pages/WebGL/BeachComponents/Sand.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_shapes-DlJ0DPv-.js",
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_shapes-DG2YIF-V.js",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/BeachComponents/SkyEnvironment.jsx": {
-    "file": "assets/SkyEnvironment-B2UYNMk_.js",
+    "file": "assets/SkyEnvironment-SpF4z_q7.js",
     "name": "SkyEnvironment",
     "src": "resources/js/Pages/WebGL/BeachComponents/SkyEnvironment.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_suncalc-r7vx9AFw.js",
-      "_Stars-4TjUyMfi.js",
+      "_suncalc-CChvoC91.js",
+      "_Stars-C6ZipU4O.js",
       "_extends-CF3RwP-h.js",
-      "_three.module-Ca03thdR.js",
-      "_constants-DYPdPR4b.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_constants-KQp-Ev5a.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
     ]
   },
   "resources/js/Pages/WebGL/BeachComponents/ocean.jsx": {
-    "file": "assets/ocean-h1Io7FBE.js",
+    "file": "assets/ocean-BnRKe0M8.js",
     "name": "ocean",
     "src": "resources/js/Pages/WebGL/BeachComponents/ocean.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
+    ]
+  },
+  "resources/js/Pages/WebGL/Canteras/City.jsx": {
+    "file": "assets/City-mXPsqoF7.js",
+    "name": "City",
+    "src": "resources/js/Pages/WebGL/Canteras/City.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_three.module-BrukyTEl.js",
+      "_Player-CH4yghuD.js",
+      "_env-BgZE0ydt.js",
+      "_textures-BvwJP3dy.js",
+      "resources/js/Pages/WebGL/Canteras/Nature.jsx",
+      "resources/js/Pages/WebGL/Canteras/Island.jsx",
+      "_places-DzYu5WS8.js",
+      "resources/js/Pages/WebGL/Canteras/Match.jsx",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_extends-CF3RwP-h.js",
+      "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
+      "_suncalc-CChvoC91.js",
+      "_avatar-AaO_WYGj.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Director.jsx": {
-    "file": "assets/Director-BHSPqz5X.js",
+    "file": "assets/Director-CoeGggK0.js",
     "name": "Director",
     "src": "resources/js/Pages/WebGL/Canteras/Director.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_env-5vU7I2tM.js",
+      "_three.module-BrukyTEl.js",
+      "_env-BgZE0ydt.js",
       "resources/js/Pages/WebGL/Canteras/Match.jsx",
-      "_places-Dmj3D_tL.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_OrbitControls-ynfGZF3a.js",
-      "_suncalc-r7vx9AFw.js",
-      "_avatar-Bd-c1f-G.js",
-      "_textures-GURpvsCr.js",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx",
+      "_places-DzYu5WS8.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_OrbitControls-2ANXubPP.js",
+      "_suncalc-CChvoC91.js",
+      "_avatar-AaO_WYGj.js",
+      "_textures-BvwJP3dy.js",
+      "_Player-CH4yghuD.js",
       "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Island.jsx": {
-    "file": "assets/Island-Dz12_k4K.js",
+    "file": "assets/Island-FqKJmNIs.js",
     "name": "Island",
     "src": "resources/js/Pages/WebGL/Canteras/Island.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_env-5vU7I2tM.js",
-      "_textures-GURpvsCr.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_suncalc-r7vx9AFw.js"
+      "_three.module-BrukyTEl.js",
+      "_env-BgZE0ydt.js",
+      "_textures-BvwJP3dy.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_suncalc-CChvoC91.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Life.jsx": {
-    "file": "assets/Life-DY8SPGUn.js",
+    "file": "assets/Life-BFJS0ThQ.js",
     "name": "Life",
     "src": "resources/js/Pages/WebGL/Canteras/Life.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
       "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
-      "_avatar-Bd-c1f-G.js",
-      "_three.module-Ca03thdR.js",
-      "_City-DJXvIX0Q.js",
-      "_env-5vU7I2tM.js",
-      "_textures-GURpvsCr.js",
+      "_avatar-AaO_WYGj.js",
+      "_three.module-BrukyTEl.js",
+      "_Player-CH4yghuD.js",
+      "_env-BgZE0ydt.js",
+      "_textures-BvwJP3dy.js",
       "resources/js/Pages/WebGL/Canteras/Nature.jsx",
+      "resources/js/Pages/WebGL/Canteras/City.jsx",
       "resources/js/Pages/WebGL/Canteras/Match.jsx",
-      "_places-Dmj3D_tL.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
+      "_places-DzYu5WS8.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_suncalc-CChvoC91.js",
       "resources/js/Pages/WebGL/Canteras/Island.jsx",
-      "_suncalc-r7vx9AFw.js",
-      "_extends-CF3RwP-h.js",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx"
+      "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Match.jsx": {
-    "file": "assets/Match-BcF_q4qq.js",
+    "file": "assets/Match-5z47qsST.js",
     "name": "Match",
     "src": "resources/js/Pages/WebGL/Canteras/Match.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_avatar-Bd-c1f-G.js",
-      "_three.module-Ca03thdR.js",
-      "_env-5vU7I2tM.js",
-      "_textures-GURpvsCr.js",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_suncalc-r7vx9AFw.js",
+      "_avatar-AaO_WYGj.js",
+      "_three.module-BrukyTEl.js",
+      "_env-BgZE0ydt.js",
+      "_textures-BvwJP3dy.js",
+      "_Player-CH4yghuD.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_suncalc-CChvoC91.js",
       "resources/js/Pages/WebGL/Canteras/NameTag.jsx"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/NameTag.jsx": {
-    "file": "assets/NameTag-BPn_cCim.js",
+    "file": "assets/NameTag-DxeRXUtf.js",
     "name": "NameTag",
     "src": "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Nature.jsx": {
-    "file": "assets/Nature-QueG_L94.js",
+    "file": "assets/Nature-DQIfPl7K.js",
     "name": "Nature",
     "src": "resources/js/Pages/WebGL/Canteras/Nature.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_env-5vU7I2tM.js",
-      "_textures-GURpvsCr.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_suncalc-r7vx9AFw.js"
-    ]
-  },
-  "resources/js/Pages/WebGL/Canteras/Player.jsx": {
-    "file": "assets/Player-BueARkqX.js",
-    "name": "Player",
-    "src": "resources/js/Pages/WebGL/Canteras/Player.jsx",
-    "isDynamicEntry": true,
-    "imports": [
-      "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_env-BgZE0ydt.js",
+      "_textures-BvwJP3dy.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_suncalc-CChvoC91.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Podium.jsx": {
-    "file": "assets/Podium-DJ1aeePS.js",
+    "file": "assets/Podium-CdTXUlln.js",
     "name": "Podium",
     "src": "resources/js/Pages/WebGL/Canteras/Podium.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx",
-      "_env-5vU7I2tM.js",
-      "_places-Dmj3D_tL.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
+      "_three.module-BrukyTEl.js",
+      "_Player-CH4yghuD.js",
+      "_env-BgZE0ydt.js",
+      "_places-DzYu5WS8.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
       "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
-      "_suncalc-r7vx9AFw.js"
+      "_suncalc-CChvoC91.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Rain.jsx": {
-    "file": "assets/Rain-C0Bsu8Q-.js",
+    "file": "assets/Rain-zgb5Z59C.js",
     "name": "Rain",
     "src": "resources/js/Pages/WebGL/Canteras/Rain.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "_env-5vU7I2tM.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_suncalc-r7vx9AFw.js"
+      "_three.module-BrukyTEl.js",
+      "_env-BgZE0ydt.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_suncalc-CChvoC91.js"
     ]
   },
   "resources/js/Pages/WebGL/Canteras/Spots.jsx": {
-    "file": "assets/Spots-DpZnCuKn.js",
+    "file": "assets/Spots-CNqmNQBt.js",
     "name": "Spots",
     "src": "resources/js/Pages/WebGL/Canteras/Spots.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_three.module-Ca03thdR.js",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx",
-      "_env-5vU7I2tM.js",
-      "_City-DJXvIX0Q.js",
-      "_places-Dmj3D_tL.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
+      "_three.module-BrukyTEl.js",
+      "_Player-CH4yghuD.js",
+      "_env-BgZE0ydt.js",
+      "resources/js/Pages/WebGL/Canteras/City.jsx",
+      "_places-DzYu5WS8.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
       "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
-      "_suncalc-r7vx9AFw.js",
-      "_textures-GURpvsCr.js",
+      "_suncalc-CChvoC91.js",
+      "_textures-BvwJP3dy.js",
       "resources/js/Pages/WebGL/Canteras/Nature.jsx",
       "resources/js/Pages/WebGL/Canteras/Island.jsx",
       "resources/js/Pages/WebGL/Canteras/Match.jsx",
-      "_avatar-Bd-c1f-G.js",
+      "_avatar-AaO_WYGj.js",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/Exp1_FloatingBall/Exp1.jsx": {
-    "file": "assets/Exp1-Dy-xM7Qq.js",
+    "file": "assets/Exp1-BQ2eFVnm.js",
     "name": "Exp1",
     "src": "resources/js/Pages/WebGL/Exp1_FloatingBall/Exp1.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_react-three-fiber.esm-BoPA_S4I.js",
-      "_Navbar-4fO7sslE.js",
-      "_ContactShadows-Df43bgAI.js",
+      "_react-three-fiber.esm-3mJ8N2ns.js",
+      "_Navbar-GfyPiiaS.js",
+      "_ContactShadows-B80LV8ru.js",
       "_extends-CF3RwP-h.js",
-      "_three.module-Ca03thdR.js",
-      "_constants-DYPdPR4b.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_OrbitControls-ynfGZF3a.js",
-      "_Float-BEPeC4ZY.js"
+      "_three.module-BrukyTEl.js",
+      "_constants-KQp-Ev5a.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_OrbitControls-2ANXubPP.js",
+      "_Float-CMSNJ3Vq.js"
     ]
   },
   "resources/js/Pages/WebGL/Exp2_GoldenSands/Exp2.jsx": {
-    "file": "assets/Exp2-TETrg-Ay.js",
+    "file": "assets/Exp2-CN0Jrf23.js",
     "name": "Exp2",
     "src": "resources/js/Pages/WebGL/Exp2_GoldenSands/Exp2.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_react-three-fiber.esm-BoPA_S4I.js",
-      "_Navbar-4fO7sslE.js",
-      "_three.module-Ca03thdR.js",
-      "_OrbitControls-ynfGZF3a.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
+      "_react-three-fiber.esm-3mJ8N2ns.js",
+      "_Navbar-GfyPiiaS.js",
+      "_three.module-BrukyTEl.js",
+      "_OrbitControls-2ANXubPP.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/Exp3_OceanSunset/Exp3.jsx": {
-    "file": "assets/Exp3-C1W12q2H.js",
+    "file": "assets/Exp3-CsKEHQ0V.js",
     "name": "Exp3",
     "src": "resources/js/Pages/WebGL/Exp3_OceanSunset/Exp3.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_react-three-fiber.esm-BoPA_S4I.js",
-      "_Navbar-4fO7sslE.js",
-      "_Stars-4TjUyMfi.js",
-      "_OrbitControls-ynfGZF3a.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_three.module-Ca03thdR.js",
+      "_react-three-fiber.esm-3mJ8N2ns.js",
+      "_Navbar-GfyPiiaS.js",
+      "_Stars-C6ZipU4O.js",
+      "_OrbitControls-2ANXubPP.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_three.module-BrukyTEl.js",
       "_extends-CF3RwP-h.js",
-      "_constants-DYPdPR4b.js"
+      "_constants-KQp-Ev5a.js"
     ]
   },
   "resources/js/Pages/WebGL/Exp4_InteractiveCourt/Exp4.jsx": {
-    "file": "assets/Exp4-CxEDP0uw.js",
+    "file": "assets/Exp4-ubcvX7tv.js",
     "name": "Exp4",
     "src": "resources/js/Pages/WebGL/Exp4_InteractiveCourt/Exp4.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_react-three-fiber.esm-BoPA_S4I.js",
-      "_Navbar-4fO7sslE.js",
-      "_OrbitControls-ynfGZF3a.js",
+      "_react-three-fiber.esm-3mJ8N2ns.js",
+      "_Navbar-GfyPiiaS.js",
+      "_OrbitControls-2ANXubPP.js",
       "_extends-CF3RwP-h.js",
-      "_three.module-Ca03thdR.js",
-      "_events-776716bd.esm-Dw6D4z3t.js"
+      "_three.module-BrukyTEl.js",
+      "_events-776716bd.esm-Dq3tTca2.js"
     ]
   },
   "resources/js/Pages/WebGL/Exp5_AbstractEnergy/Exp5.jsx": {
-    "file": "assets/Exp5-Du4yL-wy.js",
+    "file": "assets/Exp5-2XF5oWPv.js",
     "name": "Exp5",
     "src": "resources/js/Pages/WebGL/Exp5_AbstractEnergy/Exp5.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_react-three-fiber.esm-BoPA_S4I.js",
-      "_Navbar-4fO7sslE.js",
-      "_OrbitControls-ynfGZF3a.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_Float-BEPeC4ZY.js",
-      "_shapes-DlJ0DPv-.js",
-      "_three.module-Ca03thdR.js",
+      "_react-three-fiber.esm-3mJ8N2ns.js",
+      "_Navbar-GfyPiiaS.js",
+      "_OrbitControls-2ANXubPP.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_Float-CMSNJ3Vq.js",
+      "_shapes-DG2YIF-V.js",
+      "_three.module-BrukyTEl.js",
       "_extends-CF3RwP-h.js"
     ]
   },
   "resources/js/Pages/WebGL/Exp6_BeachVolley/Exp6.jsx": {
-    "file": "assets/Exp6-Ao_hM9pE.js",
+    "file": "assets/Exp6-lWbhLBuY.js",
     "name": "Exp6",
     "src": "resources/js/Pages/WebGL/Exp6_BeachVolley/Exp6.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_react-three-fiber.esm-BoPA_S4I.js",
-      "_three.module-Ca03thdR.js",
-      "_ui-D-zSHdPj.js",
+      "_react-three-fiber.esm-3mJ8N2ns.js",
+      "_three.module-BrukyTEl.js",
+      "_ui-bu8XOdUQ.js",
       "resources/js/Pages/WebGL/Canteras/Nature.jsx",
-      "_City-DJXvIX0Q.js",
+      "resources/js/Pages/WebGL/Canteras/City.jsx",
       "resources/js/Pages/WebGL/Canteras/Life.jsx",
       "resources/js/Pages/WebGL/Canteras/Match.jsx",
       "resources/js/Pages/WebGL/Canteras/Director.jsx",
-      "_env-5vU7I2tM.js",
+      "_env-BgZE0ydt.js",
       "resources/js/Pages/WebGL/Canteras/Rain.jsx",
-      "_Panels-CcpMl9_w.js",
-      "_avatar-Bd-c1f-G.js",
+      "_Panels-DjcdJ4Ku.js",
+      "_avatar-AaO_WYGj.js",
       "resources/js/Pages/WebGL/Canteras/Podium.jsx",
       "resources/js/Pages/WebGL/Canteras/Spots.jsx",
-      "_places-Dmj3D_tL.js",
-      "_events-776716bd.esm-Dw6D4z3t.js",
-      "_Navbar-4fO7sslE.js",
-      "_textures-GURpvsCr.js",
-      "_suncalc-r7vx9AFw.js",
+      "_places-DzYu5WS8.js",
+      "_events-776716bd.esm-Dq3tTca2.js",
+      "_Navbar-GfyPiiaS.js",
+      "_textures-BvwJP3dy.js",
+      "_suncalc-CChvoC91.js",
+      "_Player-CH4yghuD.js",
+      "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
       "resources/js/Pages/WebGL/Canteras/Island.jsx",
       "_extends-CF3RwP-h.js",
-      "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx",
-      "_OrbitControls-ynfGZF3a.js",
+      "_OrbitControls-2ANXubPP.js",
       "resources/js/Pages/VideoCutter/Index.jsx",
-      "_PrimaryButton-BYNLC4Pq.js",
+      "_PrimaryButton-BcgxWhSG.js",
       "resources/js/Pages/Forecast.jsx"
     ]
   },
   "resources/js/Pages/WebGL/WebGLIndex.jsx": {
-    "file": "assets/WebGLIndex-DxuqIecE.js",
+    "file": "assets/WebGLIndex-C7FuRwAW.js",
     "name": "WebGLIndex",
     "src": "resources/js/Pages/WebGL/WebGLIndex.jsx",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.jsx",
-      "_ui-D-zSHdPj.js",
-      "_Navbar-4fO7sslE.js"
+      "_ui-bu8XOdUQ.js",
+      "_Navbar-GfyPiiaS.js"
     ]
   },
   "resources/js/Pages/WelcomeLaravel.jsx": {
-    "file": "assets/WelcomeLaravel-DzTjWIa-.js",
+    "file": "assets/WelcomeLaravel-_uPr5E54.js",
     "name": "WelcomeLaravel",
     "src": "resources/js/Pages/WelcomeLaravel.jsx",
     "isDynamicEntry": true,
@@ -1021,7 +1024,7 @@
     ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-BpQ-Jy__.js",
+    "file": "assets/app-CLT7QB-S.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
@@ -1066,15 +1069,15 @@
       "resources/js/Pages/WebGL/BeachComponents/Sand.jsx",
       "resources/js/Pages/WebGL/BeachComponents/SkyEnvironment.jsx",
       "resources/js/Pages/WebGL/BeachComponents/ocean.jsx",
-      "_City-DJXvIX0Q.js",
+      "resources/js/Pages/WebGL/Canteras/City.jsx",
       "resources/js/Pages/WebGL/Canteras/Director.jsx",
       "resources/js/Pages/WebGL/Canteras/Island.jsx",
       "resources/js/Pages/WebGL/Canteras/Life.jsx",
       "resources/js/Pages/WebGL/Canteras/Match.jsx",
       "resources/js/Pages/WebGL/Canteras/NameTag.jsx",
       "resources/js/Pages/WebGL/Canteras/Nature.jsx",
-      "_Panels-CcpMl9_w.js",
-      "resources/js/Pages/WebGL/Canteras/Player.jsx",
+      "_Panels-DjcdJ4Ku.js",
+      "_Player-CH4yghuD.js",
       "resources/js/Pages/WebGL/Canteras/Podium.jsx",
       "resources/js/Pages/WebGL/Canteras/Rain.jsx",
       "resources/js/Pages/WebGL/Canteras/Spots.jsx",
@@ -1088,7 +1091,7 @@
       "resources/js/Pages/WelcomeLaravel.jsx"
     ],
     "css": [
-      "assets/app-CjGm8v1g.css"
+      "assets/app-BENb2ycE.css"
     ]
   }
 }

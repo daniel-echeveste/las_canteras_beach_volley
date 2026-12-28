@@ -20,11 +20,19 @@ const STEPS = [
 const W = 1.5;
 const D = 1.3;
 
-const LOOKS = [
-    { skin: "#e0ac69", hair: "#2b1d12", cap: null, glasses: true, jersey: "#FFD369", shorts: "#0A2E37" },
-    { skin: "#c68642", hair: "#111111", cap: "#ffffff", glasses: false, jersey: "#e9eef2", shorts: "#1CA9C9" },
-    { skin: "#f1c27d", hair: "#c9a26b", cap: null, glasses: false, jersey: "#d08a4a", shorts: "#0A2E37" },
-];
+// Figuras del podio: chicos en el ranking masculino, chicas en el femenino
+const LOOKS = {
+    m: [
+        { skin: "#e0ac69", hair: "#2b1d12", hairStyle: "tupe", facialHair: "barba_corta", cap: null, glasses: true, jersey: "#FFD369", shorts: "#0A2E37", build: "fuerte", height: "alta" },
+        { skin: "#c68642", hair: "#111111", hairStyle: "rapado", cap: "#ffffff", capStyle: "visera", glasses: false, jersey: "#e9eef2", shorts: "#1CA9C9", topStyle: "tirantes" },
+        { skin: "#f1c27d", hair: "#c9a26b", hairStyle: "corto", facialHair: "perilla", cap: null, glasses: false, jersey: "#d08a4a", shorts: "#0A2E37", topStyle: "camiseta" },
+    ],
+    f: [
+        { female: true, skin: "#d7a27a", hair: "#2b1d12", hairStyle: "coleta_alta", cap: null, glasses: true, topStyle: "sin", jersey: "#FFD369", shorts: "#FFD369", bottomStyle: "slip", height: "alta" },
+        { female: true, skin: "#f3d3b5", hair: "#c9a26b", hairStyle: "trenzas", cap: "#ffffff", capStyle: "visera", glasses: false, topStyle: "crop", jersey: "#e9eef2", shorts: "#1CA9C9", bottomStyle: "slip" },
+        { female: true, skin: "#8d5524", hair: "#111111", hairStyle: "mono", cap: "#1CA9C9", capStyle: "cinta", glasses: false, topStyle: "sin", jersey: "#d08a4a", shorts: "#d08a4a", bottomStyle: "slip" },
+    ],
+};
 const MEDALS = { 1: "#FFD369", 2: "#d9e2e8", 3: "#d08a4a" };
 
 function plaqueTexture(rank, name, pts) {
@@ -135,7 +143,7 @@ export default function Podium() {
                         <planeGeometry args={[1.3, Math.min(s.h * 0.9, 0.65)]} />
                         <meshStandardMaterial map={plaques[i]} roughness={0.6} emissive="#ffffff" emissiveMap={plaques[i]} emissiveIntensity={0.18} />
                     </mesh>
-                    <Figure look={LOOKS[s.rank - 1]} rank={s.rank} top={s.h + 0.025} />
+                    <Figure key={st.gender} look={LOOKS[st.gender === "f" ? "f" : "m"][s.rank - 1]} rank={s.rank} top={s.h + 0.025} />
                 </group>
             ))}
             {/* pancarta detrás */}

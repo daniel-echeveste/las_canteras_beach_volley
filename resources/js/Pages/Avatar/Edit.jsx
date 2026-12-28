@@ -1,4 +1,4 @@
-import React, { Suspense, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows } from "@react-three/drei";
 import { Link, useForm, usePage } from "@inertiajs/react";
@@ -9,7 +9,7 @@ import { AVATAR_OPTIONS, normalizeAvatar, avatarLook, randomAvatar } from "@/Pag
 // Poses que va encadenando la vista previa
 const SHOWCASE = [POSES.IDLE, POSES.READY, POSES.IDLE, POSES.SPIKE_COCK, POSES.IDLE, POSES.CELEBRATE];
 
-function Preview({ avatar, name }) {
+function Preview({ avatar, name, showName = true }) {
     const rig = useMemo(() => ({}), []);
     const pose = useMemo(() => newPose(), []);
     const look = useMemo(() => avatarLook(avatar), [avatar]);
@@ -22,7 +22,38 @@ function Preview({ avatar, name }) {
         blendPose(SHOWCASE[i], SHOWCASE[(i + 1) % SHOWCASE.length], e, pose);
         applyPose(rig, pose, hipHeight(pose));
     });
-    return <Player look={look} rig={rig} name={name ? { name, me: true } : null} />;
+    return <Player look={look} rig={rig} name={name && showName ? { name, me: true } : null} />;
+}
+
+// Encuadres de la vista previa: cuerpo entero o primer plano de la cabeza
+const VIEWS = {
+    cuerpo: { target: [0, 1.1, 0], dist: 3.9, y: 1.4 },
+    cara: { target: [0, 1.66, 0], dist: 1.35, y: 1.72 },
+};
+
+/** Lleva la cámara suavemente al encuadre elegido y luego deja girarla a mano. */
+function CameraFocus({ view, controls }) {
+    const moving = useRef(0);
+    useEffect(() => {
+        moving.current = 1.2;
+    }, [view]);
+    useFrame(({ camera }, dt) => {
+        const c = controls.current;
+        if (!c || moving.current <= 0) return;
+        moving.current -= dt;
+        const v = VIEWS[view];
+        const k = Math.min(1, dt * 5);
+        c.target.lerp({ x: v.target[0], y: v.target[1], z: v.target[2] }, k);
+        // misma dirección horizontal, distancia y altura del encuadre
+        const dx = camera.position.x - c.target.x;
+        const dz = camera.position.z - c.target.z;
+        const len = Math.hypot(dx, dz) || 1;
+        camera.position.x += (c.target.x + (dx / len) * v.dist - camera.position.x) * k;
+        camera.position.z += (c.target.z + (dz / len) * v.dist - camera.position.z) * k;
+        camera.position.y += (v.y - camera.position.y) * k;
+        c.update();
+    });
+    return null;
 }
 
 function Swatches({ colors, value, onChange, allowNone = false }) {
@@ -74,6 +105,21 @@ function Field({ label, children }) {
     );
 }
 
+/** Bloque de opciones con título (Cuerpo, Cara y pelo, Ropa, Complementos). */
+function Group({ icon, title, children }) {
+    return (
+        <fieldset className="space-y-5 rounded-2xl border border-gray-100 p-4 sm:p-5">
+            <legend className="flex items-center gap-2 px-1 text-sm font-extrabold text-gray-900">
+                <span className="grid h-7 w-7 place-items-center rounded-lg bg-[#1CA9C9]/10 text-[#1CA9C9]">
+                    <Icon name={icon} className="h-4 w-4" />
+                </span>
+                {title}
+            </legend>
+            {children}
+        </fieldset>
+    );
+}
+
 export default function Edit({ avatar, avatarPublic, welcome, skipUrl }) {
     const { auth } = usePage().props;
     const firstName = (auth?.user?.name || "").trim().split(/\s+/)[0] || "Jugador";
@@ -84,6 +130,8 @@ export default function Edit({ avatar, avatarPublic, welcome, skipUrl }) {
     const a = data.avatar;
     const set = (k) => (v) => setData("avatar", { ...a, [k]: v });
     const [saved, setSaved] = useState(false);
+    const [view, setView] = useState("cuerpo");
+    const controls = useRef();
 
     const submit = (e) => {
         e.preventDefault();
@@ -110,18 +158,34 @@ export default function Edit({ avatar, avatarPublic, welcome, skipUrl }) {
                         <ambientLight intensity={0.7} />
                         <directionalLight position={[3, 5, 4]} intensity={1.6} castShadow />
                         <Suspense fallback={null}>
-                            <Preview avatar={a} name={(a.displayName || "").trim() || firstName} />
+                            <Preview avatar={a} name={(a.displayName || "").trim() || firstName} showName={view !== "cara"} />
                             <ContactShadows position={[0, 0, 0]} opacity={0.45} scale={4} blur={2.4} far={2} />
                         </Suspense>
-                        <OrbitControls target={[0, 1.1, 0]} enablePan={false} minDistance={2} maxDistance={5} minPolarAngle={0.6} maxPolarAngle={1.65} autoRotate autoRotateSpeed={1.2} />
+                        <OrbitControls ref={controls} target={[0, 1.1, 0]} enablePan={false} minDistance={0.9} maxDistance={5} minPolarAngle={0.6} maxPolarAngle={1.75} autoRotate={view !== "cara"} autoRotateSpeed={1.2} />
+                        <CameraFocus view={view} controls={controls} />
                     </Canvas>
                     <button
                         type="button"
                         onClick={() => setData("avatar", { ...randomAvatar(), displayName: a.displayName })}
+                        title="Personaje al azar (mantiene tu nombre)"
                         className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-sm font-bold text-[#0D5C6E] shadow hover:bg-white"
                     >
                         <Icon name="sparkles" className="h-4 w-4" /> Aleatorio
                     </button>
+                    <div className="absolute right-4 top-4 inline-flex rounded-full bg-white/85 p-1 shadow" role="tablist" aria-label="Encuadre">
+                        {[["cuerpo", "Cuerpo"], ["cara", "Cara"]].map(([id, label]) => (
+                            <button
+                                key={id}
+                                type="button"
+                                role="tab"
+                                aria-selected={view === id}
+                                onClick={() => setView(id)}
+                                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${view === id ? "bg-[#0D5C6E] text-white" : "text-[#0D5C6E] hover:bg-white"}`}
+                            >
+                                {label}
+                            </button>
+                        ))}
+                    </div>
                     <span className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/25 px-3 py-1 text-[11px] font-semibold text-white">Arrastra para girarlo</span>
                 </div>
 
@@ -143,46 +207,93 @@ export default function Edit({ avatar, avatarPublic, welcome, skipUrl }) {
                             <p className="mt-1 text-xs font-semibold text-red-600">{errors["avatar.displayName"]}</p>
                         )}
                     </Field>
-                    <Field label="Cuerpo">
-                        <Choice options={AVATAR_OPTIONS.body} value={a.body} onChange={set("body")} />
-                    </Field>
-                    <Field label="Tono de piel">
-                        <Swatches colors={AVATAR_OPTIONS.skin} value={a.skin} onChange={set("skin")} />
-                    </Field>
-                    <Field label="Peinado">
-                        <Choice options={AVATAR_OPTIONS.hairStyle} value={a.hairStyle} onChange={set("hairStyle")} />
-                    </Field>
-                    <Field label="Color de pelo">
-                        <Swatches colors={AVATAR_OPTIONS.hairColor} value={a.hairColor} onChange={set("hairColor")} />
-                    </Field>
-                    <Field label="Arriba">
-                        <Choice options={AVATAR_OPTIONS.top} value={a.top} onChange={set("top")} />
-                        <div className="mt-3">
-                            <Swatches colors={AVATAR_OPTIONS.clothes} value={a.topColor} onChange={set("topColor")} />
-                        </div>
-                    </Field>
-                    <Field label="Pantalón / bañador">
-                        <Swatches colors={AVATAR_OPTIONS.clothes} value={a.bottomColor} onChange={set("bottomColor")} />
-                    </Field>
-                    <Field label="Gorra">
-                        <Swatches colors={AVATAR_OPTIONS.cap} value={a.cap} onChange={set("cap")} allowNone />
-                    </Field>
-                    <div className="grid gap-6 sm:grid-cols-2">
-                        <Field label="Gafas de sol">
-                            <Choice options={[{ id: false, label: "No" }, { id: true, label: "Sí" }]} value={a.glasses} onChange={set("glasses")} />
-                        </Field>
-                        <Field label="Dorsal (opcional)">
-                            <input
-                                type="number"
-                                min="0"
-                                max="99"
-                                value={a.number ?? ""}
-                                onChange={(e) => set("number")(e.target.value === "" ? null : Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)))}
-                                className="w-28 rounded-xl border-gray-200 focus:border-[#1CA9C9] focus:ring-[#1CA9C9]"
-                                placeholder="—"
+                    <Group icon="users" title="Cuerpo">
+                        <Field label="Tipo">
+                            <Choice
+                                options={AVATAR_OPTIONS.body}
+                                value={a.body}
+                                onChange={(body) => setData("avatar", { ...a, body, ...(body === "f" ? { facialHair: "no" } : {}) })}
                             />
                         </Field>
-                    </div>
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <Field label="Complexión">
+                                <Choice options={AVATAR_OPTIONS.build} value={a.build} onChange={set("build")} />
+                            </Field>
+                            <Field label="Altura">
+                                <Choice options={AVATAR_OPTIONS.height} value={a.height} onChange={set("height")} />
+                            </Field>
+                        </div>
+                        <Field label="Tono de piel">
+                            <Swatches colors={AVATAR_OPTIONS.skin} value={a.skin} onChange={set("skin")} />
+                        </Field>
+                    </Group>
+
+                    <Group icon="sparkles" title="Pelo y cara">
+                        <Field label="Peinado">
+                            <Choice
+                                options={AVATAR_OPTIONS.hairStyle}
+                                value={a.hairStyle}
+                                onChange={(v) => {
+                                    set("hairStyle")(v);
+                                    setView("cara");
+                                }}
+                            />
+                        </Field>
+                        <Field label="Color de pelo">
+                            <Swatches colors={AVATAR_OPTIONS.hairColor} value={a.hairColor} onChange={set("hairColor")} />
+                        </Field>
+                        <Field label="Barba y bigote">
+                            <Choice
+                                options={AVATAR_OPTIONS.facialHair}
+                                value={a.facialHair}
+                                onChange={(v) => {
+                                    set("facialHair")(v);
+                                    setView("cara");
+                                }}
+                            />
+                        </Field>
+                    </Group>
+
+                    <Group icon="bag" title="Ropa">
+                        <Field label="Arriba">
+                            <Choice options={AVATAR_OPTIONS.top} value={a.top} onChange={set("top")} />
+                            <div className="mt-3">
+                                <Swatches colors={AVATAR_OPTIONS.clothes} value={a.topColor} onChange={set("topColor")} />
+                            </div>
+                        </Field>
+                        <Field label="Abajo">
+                            <Choice options={AVATAR_OPTIONS.bottom} value={a.bottom} onChange={set("bottom")} />
+                            <div className="mt-3">
+                                <Swatches colors={AVATAR_OPTIONS.clothes} value={a.bottomColor} onChange={set("bottomColor")} />
+                            </div>
+                        </Field>
+                        <p className="text-xs text-gray-500">Cuando juegas en una pista, la ropa toma los colores de tu equipo.</p>
+                    </Group>
+
+                    <Group icon="sun" title="Complementos">
+                        <Field label="En la cabeza">
+                            <Choice options={AVATAR_OPTIONS.capStyle} value={a.capStyle} onChange={set("capStyle")} />
+                            <div className="mt-3">
+                                <Swatches colors={AVATAR_OPTIONS.cap} value={a.cap} onChange={set("cap")} allowNone />
+                            </div>
+                        </Field>
+                        <div className="grid gap-5 sm:grid-cols-2">
+                            <Field label="Gafas de sol">
+                                <Choice options={[{ id: false, label: "No" }, { id: true, label: "Sí" }]} value={a.glasses} onChange={set("glasses")} />
+                            </Field>
+                            <Field label="Dorsal (opcional)">
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="99"
+                                    value={a.number ?? ""}
+                                    onChange={(e) => set("number")(e.target.value === "" ? null : Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)))}
+                                    className="w-28 rounded-xl border-gray-200 focus:border-[#1CA9C9] focus:ring-[#1CA9C9]"
+                                    placeholder="—"
+                                />
+                            </Field>
+                        </div>
+                    </Group>
 
                     <label className="flex items-start gap-3 rounded-2xl bg-[#FFF8E8] p-4">
                         <input
